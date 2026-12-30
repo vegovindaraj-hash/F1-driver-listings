@@ -1,0 +1,1003 @@
+/* ==========================================================================
+   F1Drivers — 2025 Race Calendar & Circuit Profiles (Version 3.4)
+   Reuses theme.css tokens and app.css chrome/controls.
+   ========================================================================== */
+
+.calendar-body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+}
+
+/* Shared editorial section header tokens */
+.calendar-body .section-header-inline {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+}
+
+.calendar-body .section-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-red-text);
+    margin-bottom: 4px;
+}
+
+.calendar-body .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.calendar-body .section-note {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+/* 1. Calendar Hero */
+.calendar-hero {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--hero-bg);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: clamp(2.25rem, 4.6vw, 3.6rem) 0 clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.calendar-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) auto;
+    align-items: end;
+    gap: 1.5rem 2.5rem;
+}
+
+.calendar-hero-inner > * {
+    min-width: 0;
+}
+
+.calendar-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5.8vw, 4.35rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+/* 2. Filter Bar */
+.calendar-controls {
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.calendar-controls-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.6fr) minmax(145px, 0.8fr) minmax(150px, 0.9fr) auto auto;
+    gap: 10px;
+    align-items: center;
+}
+
+.sprint-toggle {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: border-color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+}
+
+.sprint-toggle:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+.sprint-toggle[aria-pressed="true"] {
+    border-color: var(--accent-red);
+    background: var(--accent-red-soft);
+    color: var(--accent-red-text);
+}
+
+/* 3. Responsive Race Card Grid */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.race-card {
+    --team-color: var(--accent-red);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
+}
+
+.race-card[hidden] {
+    display: none;
+}
+
+.race-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: var(--team-color);
+    z-index: 3;
+}
+
+.race-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-strong);
+}
+
+.race-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 15px 18px 0;
+}
+
+.race-round-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.race-round {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+}
+
+.race-dates {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.sprint-badge {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--accent-red-soft);
+    border: 1px solid var(--accent-red-border);
+    color: var(--accent-red-text);
+    white-space: nowrap;
+}
+
+.race-card-head {
+    padding: 10px 18px 12px;
+}
+
+.race-location {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.flag-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 16px;
+    border-radius: 2px;
+    overflow: hidden;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+.flag-slot svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.race-name {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.02;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.race-circuit-name {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Circuit Layout Stage */
+.circuit-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background-color: var(--stage-base);
+    background-image:
+        linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border-block: 1px solid var(--border-subtle);
+    overflow: hidden;
+}
+
+.circuit-stage.has-map {
+    background-color: #f4f5f7;
+}
+
+[data-theme="dark"] .circuit-stage.has-map {
+    background-color: #e8ecf1;
+}
+
+.circuit-map-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.circuit-fallback {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+}
+
+.circuit-stage.is-schematic .circuit-map-img {
+    display: none;
+}
+
+.circuit-stage.is-schematic .circuit-fallback {
+    display: flex;
+}
+
+.circuit-fallback-svg {
+    width: 82%;
+    max-height: 74%;
+}
+
+.circuit-fallback-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.race-scheduled-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 9px 18px;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.race-scheduled-strip strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.race-winner-box {
+    padding: 12px 18px;
+}
+
+.race-winner-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.race-winner-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.team-stripe-sm {
+    width: 3.5px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--team-color);
+    flex-shrink: 0;
+}
+
+.race-winner-name {
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.race-winner-team {
+    font-size: 12px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.race-card-actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px 18px 16px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.race-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-xs);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+}
+
+.race-btn--primary {
+    background: var(--accent-red);
+    color: #fff;
+    border: 1px solid var(--accent-red);
+}
+
+.race-btn--primary:hover {
+    background: var(--accent-red-hover);
+}
+
+.race-btn--ghost {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+}
+
+.race-btn--ghost:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-subtle);
+}
+
+/* Sources Panel */
+.calendar-sources {
+    margin-top: 2.5rem;
+    padding: 18px 22px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+}
+
+.calendar-body .sources-heading {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.sources-note {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.sources-note a,
+.circuit-credits-list a,
+.circuit-media-caption a {
+    color: var(--accent-red-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.circuit-credits-list {
+    margin-top: 12px;
+    padding-left: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 20px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+/* 4. Circuit Detail Page */
+.circuit-topbar {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 10px 0;
+}
+
+.circuit-topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.back-link:hover {
+    color: var(--accent-red-text);
+}
+
+.topbar-pager {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pager-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.pager-pill:hover {
+    border-color: var(--accent-red);
+    color: var(--text-primary);
+}
+
+.circuit-hero {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--hero-bg);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: clamp(2rem, 4.5vw, 3.25rem) 0;
+}
+
+.circuit-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 2rem 3rem;
+}
+
+.circuit-eyebrow-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.circuit-type-chip {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+}
+
+.circuit-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.4vw, 3.45rem);
+    font-weight: 700;
+    line-height: 0.96;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.circuit-hero-subtitle {
+    margin-top: 10px;
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+.hero-cta-row {
+    margin-top: 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.circuit-stage--hero {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-card);
+    padding: 18px;
+}
+
+.circuit-media-caption {
+    margin-top: 7px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.circuit-section {
+    margin-bottom: 2.25rem;
+}
+
+.specs-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.spec-tile {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+}
+
+.spec-tile-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.spec-tile-value {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.circuit-history-card {
+    margin-bottom: 2.25rem;
+    padding: 22px 24px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+}
+
+.history-copy {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+}
+
+.race-note-banner {
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent-red);
+    background: var(--accent-red-soft);
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.gp-podium-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 1.5rem;
+}
+
+.gp-podium-card {
+    --team-color: var(--accent-red);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+}
+
+.gp-podium-card--p1 {
+    border-color: rgba(212, 175, 55, 0.55);
+}
+
+.gp-podium-card--p2 {
+    border-color: rgba(168, 179, 194, 0.5);
+}
+
+.gp-podium-card--p3 {
+    border-color: rgba(205, 127, 72, 0.5);
+}
+
+.gp-podium-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+}
+
+.gp-pos-label {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.gp-medal-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.gp-podium-stage {
+    height: 185px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 10px 10px 0;
+    background: var(--stage-base);
+}
+
+@supports (background: color-mix(in srgb, red 20%, transparent)) {
+    .gp-podium-stage {
+        background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--team-color) 24%, transparent) 0%, var(--stage-base) 78%);
+    }
+}
+
+.gp-podium-stage img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+    object-position: bottom center;
+}
+
+.gp-driver-fallback {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    color: var(--text-muted);
+    align-self: center;
+}
+
+.gp-podium-body {
+    padding: 14px;
+}
+
+.gp-driver-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.gp-driver-name a:hover,
+.gp-team-name a:hover,
+.tbl-link:hover,
+.tbl-sublink:hover {
+    color: var(--accent-red-text);
+}
+
+.gp-team-name {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.results-table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+}
+
+.results-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.results-table thead {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-default);
+}
+
+.results-table th,
+.results-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.results-table tr:last-child td {
+    border-bottom: none;
+}
+
+.results-table th {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.pos-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+}
+
+.pos-p1 {
+    border-color: rgba(212, 175, 55, 0.55);
+    color: #d4af37;
+}
+
+.team-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.tbl-link {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.tbl-sublink {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+}
+
+.tbl-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.tbl-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    margin-left: 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-default);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.tbl-btn:hover {
+    border-color: var(--accent-red);
+    color: var(--accent-red-text);
+}
+
+.circuit-bottom-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 2rem;
+}
+
+.bottom-pager-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    transition: border-color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-out);
+}
+
+.bottom-pager-card:hover {
+    border-color: var(--accent-red);
+    transform: translateY(-2px);
+}
+
+.bottom-pager-card--next {
+    text-align: right;
+}
+
+.pager-dir {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.pager-title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.pager-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+/* 5. Responsive Breakpoints */
+@media (max-width: 1199px) {
+    .calendar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .calendar-controls-row {
+        grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) auto auto;
+    }
+
+    .calendar-controls-row .search-box {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 1024px) {
+    .calendar-hero-inner,
+    .circuit-hero-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .specs-tile-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .circuit-credits-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767px) {
+    .calendar-grid,
+    .gp-podium-grid,
+    .circuit-bottom-pager {
+        grid-template-columns: 1fr;
+    }
+
+    .bottom-pager-card--next {
+        text-align: left;
+    }
+
+    .pager-pill-label {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .calendar-hero .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }
+
+    .calendar-hero .stat-tile {
+        min-width: 0;
+        padding: 12px 8px;
+    }
+
+    .calendar-hero .stat-value {
+        font-size: 1.55rem;
+    }
+
+    .calendar-hero .stat-label {
+        font-size: 9px;
+        letter-spacing: 0.05em;
+        line-height: 1.2;
+    }
+
+    .calendar-controls-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .calendar-controls-row .search-box {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .race-card:hover,
+    .bottom-pager-card:hover {
+        transform: none !important;
+    }
+}

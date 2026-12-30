@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ team.full_name }} | F1 Drivers 2025{% endblock %}
+{% block body_class %}profile-body{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<link rel="stylesheet" href="{% static 'css/teams.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="top"></div>
+
+{% include "includes/site_header.html" with active_page="teams" %}
+
+<!-- Sub-navigation -->
+<nav class="profile-subnav" aria-label="Team navigation">
+    <div class="shell profile-subnav-inner">
+        <a class="profile-back-link" href="{% url 'teams' %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"/>
+                <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Back to All Teams</span>
+        </a>
+
+        {% if prev_team or next_team %}
+        <div class="profile-pager-top">
+            {% if prev_team %}
+            <a class="pager-pill" href="{% url 'team_detail' prev_team.slug %}" aria-label="Previous team: {{ prev_team.name }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                <span class="pager-pill-name">{{ prev_team.name }}</span>
+            </a>
+            {% endif %}
+            {% if next_team %}
+            <a class="pager-pill" href="{% url 'team_detail' next_team.slug %}" aria-label="Next team: {{ next_team.name }}">
+                <span class="pager-pill-name">{{ next_team.name }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- Cinematic Team Hero -->
+<section class="team-hero" style="--team-color: {{ team.team_color }};" aria-labelledby="teamHeading">
+    <div class="profile-hero-backdrop" aria-hidden="true">
+        <div class="profile-hero-glow"></div>
+        <div class="profile-hero-grid"></div>
+    </div>
+
+    <div class="shell team-hero-grid">
+        <div class="hero-enter">
+            <div class="profile-team-row">
+                <span class="profile-team-bar" aria-hidden="true"></span>
+                <span class="profile-team-label">{{ team.country }}</span>
+                <span class="profile-season-chip">2025 Australian GP Lineup</span>
+            </div>
+
+            <h1 id="teamHeading" class="team-hero-title">{{ team.name }}</h1>
+            <p class="team-hero-subtitle">{{ team.full_name }}</p>
+
+            <div class="team-hero-meta">
+                <span class="profile-meta-muted">HQ: {{ team.headquarters }}</span>
+                <span class="profile-meta-divider" aria-hidden="true"></span>
+                <span class="profile-meta-muted">
+                    {% if team.chassis %}{{ team.chassis }}{% else %}Chassis: Not available{% endif %}
+                </span>
+                <span class="profile-meta-divider" aria-hidden="true"></span>
+                <span class="profile-color-tag" title="Team colour">
+                    <span class="profile-color-swatch" aria-hidden="true"></span>
+                    <span>{{ team.team_color|upper }}</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="team-hero-car hero-enter">
+            {% include "includes/car_visual.html" with team=team eager=True photo_credit=photo_credit %}
+        </div>
+    </div>
+</section>
+
+<!-- Main Team Content -->
+<main id="main-content" class="profile-main" style="--team-color: {{ team.team_color }};">
+    <div class="shell">
+
+        <!-- Constructor Statistics (End-of-2024 cutoff) -->
+        <section class="profile-stats-section" aria-labelledby="teamStatsHeading">
+            <div class="section-header-inline">
+                <div>
+                    <p class="section-eyebrow">Constructor Record</p>
+                    <h2 id="teamStatsHeading" class="section-title">Historical Statistics</h2>
+                </div>
+                <span class="section-note">
+                    {% if team.stats_as_of %}
+                        As of {{ team.stats_as_of|date:"j F Y" }}
+                    {% else %}
+                        Cutoff date: Not available
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="team-stats-grid">
+                <div class="career-stat-card">
+                    <span class="career-stat-label">Constructor Championships</span>
+                    {% if team.constructor_championships is not None %}
+                    <span class="career-stat-value">{{ team.constructor_championships }}</span>
+                    {% else %}
+                    <span class="career-stat-value is-missing">Not available</span>
+                    {% endif %}
+                </div>
+
+                <div class="career-stat-card">
+                    <span class="career-stat-label">Grand Prix Wins</span>
+                    {% if team.race_victories is not None %}
+                    <span class="career-stat-value">{{ team.race_victories }}</span>
+                    {% else %}
+                    <span class="career-stat-value is-missing">Not available</span>
+                    {% endif %}
+                </div>
+
+                <div class="career-stat-card">
+                    <span class="career-stat-label">Pole Positions</span>
+                    {% if team.pole_positions is not None %}
+                    <span class="career-stat-value">{{ team.pole_positions }}</span>
+                    {% else %}
+                    <span class="career-stat-value is-missing">Not available</span>
+                    {% endif %}
+                </div>
+
+                <div class="career-stat-card">
+                    <span class="career-stat-label">Podium Finishes</span>
+                    {% if team.podium_finishes is not None %}
+                    <span class="career-stat-value">{{ team.podium_finishes }}</span>
+                    {% else %}
+                    <span class="career-stat-value is-missing">Not available</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if team.stats_as_of %}
+            <p class="stats-cutoff-caption">
+                Historical constructor totals reflect results through {{ team.stats_as_of|date:"j F Y" }}
+                (end of the 2024 season, matching driver profiles) and count entries raced strictly under
+                the current constructor name—predecessor constructor names are listed separately below rather
+                than mixed into these totals. Opening-round leadership, chassis, power unit, and drivers reflect
+                the 2025 Australian Grand Prix. Unavailable figures display “Not available”.
+            </p>
+            {% endif %}
+        </section>
+
+        <!-- History & Technical Profile -->
+        <div class="profile-columns">
+            <div class="profile-stack">
+                <section class="editorial-card" aria-labelledby="teamHistoryHeading">
+                    <div class="section-header-inline">
+                        <div>
+                            <p class="section-eyebrow">Heritage</p>
+                            <h2 id="teamHistoryHeading" class="section-title">Team History</h2>
+                        </div>
+                    </div>
+                    {% if team.biography %}
+                    <p class="bio-copy">{{ team.biography }}</p>
+                    {% else %}
+                    <p class="value-missing">Not available</p>
+                    {% endif %}
+                </section>
+
+                <section class="editorial-card" aria-labelledby="teamAchievementsHeading">
+                    <div class="section-header-inline">
+                        <div>
+                            <p class="section-eyebrow">Highlights</p>
+                            <h2 id="teamAchievementsHeading" class="section-title">Notable Achievements</h2>
+                        </div>
+                    </div>
+                    {% if team.achievements_list %}
+                    <ul class="achievements-list">
+                        {% for item in team.achievements_list %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="value-missing">Not available</p>
+                    {% endif %}
+                </section>
+            </div>
+
+            <div class="profile-stack">
+                <section class="editorial-card" aria-labelledby="teamSpecsHeading">
+                    <div class="section-header-inline">
+                        <div>
+                            <p class="section-eyebrow">2025 Specification</p>
+                            <h2 id="teamSpecsHeading" class="section-title">Team Details</h2>
+                        </div>
+                    </div>
+
+                    <dl class="info-list">
+                        <div class="info-row">
+                            <dt>Official Name</dt>
+                            <dd>{{ team.full_name }}</dd>
+                        </div>
+                        <div class="info-row">
+                            <dt>{% if team.slug == "kick-sauber" %}Team Leadership{% else %}Team Principal{% endif %}</dt>
+                            <dd>
+                                {% if team.team_principal %}{{ team.team_principal }}{% else %}<span class="value-missing">Not available</span>{% endif %}
+                            </dd>
+                        </div>
+                        <div class="info-row">
+                            <dt>Chassis</dt>
+                            <dd>
+                                {% if team.chassis %}{{ team.chassis }}{% else %}<span class="value-missing">Not available</span>{% endif %}
+                            </dd>
+                        </div>
+                        <div class="info-row">
+                            <dt>Power Unit</dt>
+                            <dd>
+                                {% if team.power_unit %}{{ team.power_unit }}{% else %}<span class="value-missing">Not available</span>{% endif %}
+                            </dd>
+                        </div>
+                        <div class="info-row">
+                            <dt>Licence Country</dt>
+                            <dd>{{ team.country }}</dd>
+                        </div>
+                        <div class="info-row">
+                            <dt>Headquarters</dt>
+                            <dd>{{ team.headquarters }}</dd>
+                        </div>
+                        <div class="info-row">
+                            <dt>First F1 Entry</dt>
+                            <dd>
+                                {% if team.first_entry_year %}{{ team.first_entry_year }}{% else %}<span class="value-missing">Not available</span>{% endif %}
+                            </dd>
+                        </div>
+                    </dl>
+                </section>
+            </div>
+        </div>
+
+        <!-- Paired 2025 Opening-Lineup Drivers -->
+        <section class="team-drivers-section" aria-labelledby="lineupHeading">
+            <div class="section-header-inline">
+                <div>
+                    <p class="section-eyebrow">2025 Opening Lineup</p>
+                    <h2 id="lineupHeading" class="section-title">Team Drivers</h2>
+                </div>
+                <a class="pager-pill" href="{% url 'home' %}?team={{ team.name|urlencode }}">Filter on Driver Grid</a>
+            </div>
+
+            <div class="team-drivers-showcase">
+                {% for driver in team_drivers %}
+                <a class="team-driver-feature" href="{% url 'driver_detail' driver.pk %}?team={{ team.name|urlencode }}" style="--team-color: {{ driver.team_color }};">
+                    <div class="team-driver-stage">
+                        {% if driver.image %}
+                        <img src="{{ driver.image }}" alt="{{ driver.name }}" loading="lazy" decoding="async">
+                        {% else %}
+                        <span class="mini-driver-num-fallback">{{ driver.number }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="team-driver-info">
+                        <span class="team-driver-number">#{{ driver.number }}</span>
+                        <h3 class="team-driver-name">{{ driver.name }}</h3>
+                        <p class="team-driver-nat">{{ driver.nationality }}</p>
+                        <span class="team-driver-cta">
+                            <span>View Driver Profile</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                <polyline points="12 5 19 12 12 19"/>
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+                {% empty %}
+                <p class="value-missing">No drivers found for {{ team.name }}.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Data Sources & Car Image References -->
+        <aside class="profile-sources" aria-label="Data sources and car image references">
+            <h2 class="sources-heading">Data Sources &amp; Car Media References</h2>
+            {% if photo_credit %}
+            <div class="photo-credit-detail">
+                <p>
+                    <strong>Car Photograph:</strong>
+                    <a href="{{ photo_credit.source_url }}" target="_blank" rel="noopener noreferrer">{{ photo_credit.commons_file }}</a>
+                    by {{ photo_credit.photographer }} &mdash; {{ photo_credit.event }}.
+                    Licensed under
+                    <a href="{{ photo_credit.license_url }}" target="_blank" rel="noopener noreferrer">{{ photo_credit.license_short }}</a>.
+                </p>
+                <p class="photo-credit-meta">
+                    Original: {{ photo_credit.original_width }}&times;{{ photo_credit.original_height }} px &middot;
+                    Delivered adaptation: {{ photo_credit.optimized_width }}&times;{{ photo_credit.optimized_height }} px {{ photo_credit.optimized_format }}
+                    ({{ photo_credit.modifications }}). Adapted version remains published under CC BY-SA 4.0.
+                </p>
+            </div>
+            {% endif %}
+            {% if team.sources_list %}
+            <ul class="sources-links">
+                {% for source in team.sources_list %}
+                <li>
+                    <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="value-missing">Not available</p>
+            {% endif %}
+        </aside>
+
+        <!-- Bottom Previous / Next Team -->
+        {% if prev_team or next_team %}
+        <nav class="profile-pager-bottom" aria-label="Browse adjacent teams">
+            {% if prev_team %}
+            <a class="pager-card" href="{% url 'team_detail' prev_team.slug %}" style="--pager-color: {{ prev_team.team_color }};">
+                <span class="pager-direction">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"/>
+                        <polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                    <span>Previous Team</span>
+                </span>
+                <span class="pager-driver-name">{{ prev_team.name }}</span>
+                <span class="pager-driver-meta">{{ prev_team.chassis|default:"" }} &middot; {{ prev_team.headquarters }}</span>
+            </a>
+            {% endif %}
+
+            {% if next_team %}
+            <a class="pager-card pager-card--next" href="{% url 'team_detail' next_team.slug %}" style="--pager-color: {{ next_team.team_color }};">
+                <span class="pager-direction">
+                    <span>Next Team</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </span>
+                <span class="pager-driver-name">{{ next_team.name }}</span>
+                <span class="pager-driver-meta">{{ next_team.chassis|default:"" }} &middot; {{ next_team.headquarters }}</span>
+            </a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+    </div>
+</main>
+
+<!-- Shared Footer -->
+<footer class="site-footer">
+    <div class="shell footer-inner">
+        <div class="footer-brand">
+            <strong>F1 DRIVERS</strong>
+            <span>Unofficial Formula One Fan Project &middot; 2025 Opening Lineup</span>
+        </div>
+        <div class="footer-right">
+            <a class="back-to-top" href="#top">
+                <span>Back to top</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5"/>
+                    <polyline points="5 12 12 5 19 12"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/teams.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ circuit.name }} | 2025 F1 Calendar{% endblock %}
+{% block body_class %}calendar-body{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="top"></div>
+
+{% include "includes/site_header.html" with active_page="calendar" %}
+
+<!-- Breadcrumb & Circuit Switcher -->
+<div class="circuit-topbar">
+    <div class="shell circuit-topbar-inner">
+        <a class="back-link" href="{% url 'calendar' %}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"/>
+                <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Back to Calendar</span>
+        </a>
+
+        {% if prev_gp or next_gp %}
+        <div class="topbar-pager">
+            {% if prev_gp %}
+            <a class="pager-pill" href="{% url 'circuit_detail' prev_gp.circuit.slug %}" aria-label="Previous circuit: {{ prev_gp.circuit.name }}">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                <span class="pager-pill-label">R{{ prev_gp.round_number|stringformat:"02d" }} {{ prev_gp.circuit.city }}</span>
+            </a>
+            {% endif %}
+            {% if next_gp %}
+            <a class="pager-pill" href="{% url 'circuit_detail' next_gp.circuit.slug %}" aria-label="Next circuit: {{ next_gp.circuit.name }}">
+                <span class="pager-pill-label">R{{ next_gp.round_number|stringformat:"02d" }} {{ next_gp.circuit.city }}</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Cinematic Circuit Hero -->
+<section class="circuit-hero" aria-labelledby="circuitHeading">
+    <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-grid-pattern"></div>
+    </div>
+
+    <div class="shell circuit-hero-grid">
+        <div class="hero-enter">
+            <div class="circuit-eyebrow-row">
+                {% if gp %}
+                <span class="race-round">Round {{ gp.round_number|stringformat:"02d" }}</span>
+                {% endif %}
+                <span class="flag-slot" data-country-code="{{ circuit.country_code }}" aria-hidden="true">{{ circuit.country_code }}</span>
+                <span class="circuit-type-chip">{{ circuit.circuit_type }}</span>
+                {% if gp and gp.is_sprint %}
+                <span class="sprint-badge">Sprint Weekend</span>
+                {% endif %}
+            </div>
+
+            <h1 id="circuitHeading" class="circuit-hero-title">{{ circuit.name }}</h1>
+            <p class="circuit-hero-subtitle">
+                {{ circuit.city }}, {{ circuit.country }}{% if gp %} &middot; {{ gp.name }} ({{ gp.race_date|date:"j F Y" }}){% endif %}
+            </p>
+
+            {% if gp %}
+            <div class="hero-cta-row">
+                <a class="race-btn race-btn--primary" href="#results">{% if has_full_grid %}View {{ season }} Results{% else %}View {{ season }} Podium{% endif %}</a>
+                <a class="race-btn race-btn--ghost" href="{{ gp.source_url }}" target="_blank" rel="noopener noreferrer">Official F1 Event Page</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="circuit-hero-visual hero-enter">
+            <div class="circuit-stage circuit-stage--hero{% if circuit.track_map_path %} has-map{% else %} is-schematic{% endif %}" data-circuit-stage>
+                {% if circuit.track_map_path %}
+                <img
+                    class="circuit-map-img"
+                    src="{{ circuit.track_map_path }}"
+                    alt="{{ circuit.name }} official layout map"
+                    loading="eager"
+                    decoding="async"
+                >
+                {% endif %}
+                <div class="circuit-fallback" aria-hidden="true">
+                    <svg viewBox="0 0 280 120" fill="none" class="circuit-fallback-svg">
+                        <path d="M40 84C24 62 44 34 86 30L188 26C230 24 252 46 238 72C224 96 184 96 150 86C118 76 92 100 40 84Z" stroke="var(--accent-red)" stroke-width="3" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="88" cy="30" r="4.5" fill="var(--accent-red)"/>
+                    </svg>
+                    <span class="circuit-fallback-label">{{ circuit.country_code }} &middot; Track Layout Placeholder</span>
+                </div>
+            </div>
+            {% if media_credit %}
+            <p class="circuit-media-caption">
+                Track map: <a href="{{ media_credit.source_url }}" target="_blank" rel="noopener noreferrer">{{ media_credit.commons_file }}</a>
+                by {{ media_credit.artist }} &middot;
+                <a href="{{ media_credit.license_url }}" target="_blank" rel="noopener noreferrer">{{ media_credit.license_short }}</a> (optimized WebP).
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Main Circuit Content -->
+<main id="main-content" class="main-content">
+    <div class="shell">
+
+        <!-- Track Specs & Scheduled Race Information -->
+        <section class="circuit-section" aria-labelledby="specsHeading">
+            <div class="section-header-inline">
+                <div>
+                    <p class="section-eyebrow">Track &amp; Scheduled Event</p>
+                    <h2 id="specsHeading" class="section-title">Circuit Specifications</h2>
+                </div>
+                <span class="section-note">Scheduled information (distinct from race result)</span>
+            </div>
+
+            <div class="specs-tile-grid">
+                <div class="spec-tile">
+                    <span class="spec-tile-label">Circuit Length</span>
+                    <span class="spec-tile-value">{% if circuit.length_km %}{{ circuit.length_km }} km{% else %}Not available{% endif %}</span>
+                </div>
+                <div class="spec-tile">
+                    <span class="spec-tile-label">Corners</span>
+                    <span class="spec-tile-value">{% if circuit.corners %}{{ circuit.corners }}{% else %}Not available{% endif %}</span>
+                </div>
+                <div class="spec-tile">
+                    <span class="spec-tile-label">First F1 GP</span>
+                    <span class="spec-tile-value">{% if circuit.first_gp_year %}{{ circuit.first_gp_year }}{% else %}Not available{% endif %}</span>
+                </div>
+                <div class="spec-tile">
+                    <span class="spec-tile-label">Circuit Type</span>
+                    <span class="spec-tile-value">{{ circuit.circuit_type }}</span>
+                </div>
+                {% if gp %}
+                <div class="spec-tile">
+                    <span class="spec-tile-label">Scheduled Laps</span>
+                    <span class="spec-tile-value">{% if gp.scheduled_laps %}{{ gp.scheduled_laps }}{% else %}Not available{% endif %}</span>
+                </div>
+                <div class="spec-tile">
+                    <span class="spec-tile-label">Scheduled Distance</span>
+                    <span class="spec-tile-value">{% if gp.scheduled_distance_km %}{{ gp.scheduled_distance_km }} km{% else %}Not available{% endif %}</span>
+                </div>
+                <div class="spec-tile">
+                    <span class="spec-tile-label">Race Weekend</span>
+                    <span class="spec-tile-value">{{ gp.weekend_start|date:"j M" }}–{{ gp.weekend_end|date:"j M Y" }}</span>
+                </div>
+                <div class="spec-tile">
+                    <span class="spec-tile-label">Weekend Format</span>
+                    <span class="spec-tile-value">{% if gp.is_sprint %}Sprint Weekend{% else %}Standard Grand Prix{% endif %}</span>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Circuit History -->
+        <section class="circuit-history-card" aria-labelledby="historyHeading">
+            <p class="section-eyebrow">Venue Heritage</p>
+            <h2 id="historyHeading" class="section-title">Circuit History</h2>
+            {% if circuit.history %}
+            <p class="history-copy">{{ circuit.history }}</p>
+            {% else %}
+            <p class="value-missing">Not available</p>
+            {% endif %}
+        </section>
+
+        <!-- Official 2025 Grand Prix Podium & Results -->
+        {% if gp %}
+        <section class="circuit-section" id="results" aria-labelledby="resultsHeading">
+            <div class="section-header-inline">
+                <div>
+                    <p class="section-eyebrow">Actual Race Result &middot; {{ gp.race_date|date:"j F Y" }}</p>
+                    <h2 id="resultsHeading" class="section-title">{% if has_full_grid %}{{ gp.name }} Classification{% else %}{{ gp.name }} Podium Results (P1–P3){% endif %}</h2>
+                </div>
+                {% if gp.winning_constructor_name %}
+                <span class="section-note">Winning Constructor: <strong>{{ gp.winning_constructor_name }}</strong></span>
+                {% endif %}
+            </div>
+
+            {% if gp.race_notes %}
+            <p class="race-note-banner">{{ gp.race_notes }}</p>
+            {% endif %}
+
+            {% if podium %}
+            <div class="gp-podium-grid">
+                {% for res in podium %}
+                <article
+                    class="gp-podium-card gp-podium-card--p{{ res.position }}"
+                    style="--team-color: {{ res.team_color }};"
+                >
+                    <div class="gp-podium-head">
+                        <span class="gp-pos-label">P{{ res.position }}</span>
+                        <span class="gp-medal-label">
+                            {% if res.position == 1 %}Winner{% elif res.position == 2 %}2nd Place{% else %}3rd Place{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="gp-podium-stage">
+                        {% if res.driver and res.driver.image %}
+                        <img src="{{ res.driver.image }}" alt="{{ res.driver_name }}" loading="lazy" decoding="async">
+                        {% else %}
+                        <span class="gp-driver-fallback">{{ res.driver_name|slice:":1" }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="gp-podium-body">
+                        <h3 class="gp-driver-name">
+                            {% if res.driver %}
+                            <a href="{% url 'driver_detail' res.driver.pk %}">{{ res.driver_name }}</a>
+                            {% else %}
+                            {{ res.driver_name }}
+                            {% endif %}
+                        </h3>
+                        <p class="gp-team-name">
+                            <span class="team-stripe-sm" aria-hidden="true"></span>
+                            {% if res.team %}
+                            <a href="{% url 'team_detail' res.team.slug %}">{{ res.team_name }}</a>
+                            {% else %}
+                            {{ res.team_name }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if results %}
+            <div class="results-table-wrap">
+                <table class="results-table">
+                    <caption class="sr-only">{% if has_full_grid %}Verified {{ season }} {{ gp.name }} race classification{% else %}Verified {{ season }} {{ gp.name }} podium results (P1–P3 only){% endif %}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Pos</th>
+                            <th scope="col">Driver</th>
+                            <th scope="col">Team (Race Affiliation)</th>
+                            <th scope="col"><span class="sr-only">Links</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for res in results %}
+                        <tr style="--team-color: {{ res.team_color }};">
+                            <td><span class="pos-pill pos-p{{ res.position }}">P{{ res.position }}</span></td>
+                            <td>
+                                {% if res.driver %}
+                                <a class="tbl-link" href="{% url 'driver_detail' res.driver.pk %}">{{ res.driver_name }}</a>
+                                {% else %}
+                                <strong>{{ res.driver_name }}</strong>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="team-inline">
+                                    <span class="team-stripe-sm" aria-hidden="true"></span>
+                                    {% if res.team %}
+                                    <a class="tbl-sublink" href="{% url 'team_detail' res.team.slug %}">{{ res.team_name }}</a>
+                                    {% else %}
+                                    {{ res.team_name }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="tbl-actions">
+                                {% if res.driver %}
+                                <a class="tbl-btn" href="{% url 'driver_detail' res.driver.pk %}">Profile</a>
+                                {% endif %}
+                                {% if res.team %}
+                                <a class="tbl-btn" href="{% url 'team_detail' res.team.slug %}">Team</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if not has_full_grid %}
+            <p class="sources-note">
+                Only verified podium finishers (P1–P3) are imported to avoid unverified mid-field entries. The
+                <code>RaceResult</code> schema supports full race classifications (P1–P20) when verified official data is loaded.
+            </p>
+            {% endif %}
+            {% else %}
+            <p class="value-missing">Race results not available.</p>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <!-- Bottom Prev / Next Circuit -->
+        {% if prev_gp or next_gp %}
+        <nav class="circuit-bottom-pager" aria-label="Browse adjacent circuits">
+            {% if prev_gp %}
+            <a class="bottom-pager-card" href="{% url 'circuit_detail' prev_gp.circuit.slug %}">
+                <span class="pager-dir">&larr; Previous Round</span>
+                <span class="pager-title">R{{ prev_gp.round_number|stringformat:"02d" }} &middot; {{ prev_gp.name }}</span>
+                <span class="pager-sub">{{ prev_gp.circuit.name }}</span>
+            </a>
+            {% endif %}
+            {% if next_gp %}
+            <a class="bottom-pager-card bottom-pager-card--next" href="{% url 'circuit_detail' next_gp.circuit.slug %}">
+                <span class="pager-dir">Next Round &rarr;</span>
+                <span class="pager-title">R{{ next_gp.round_number|stringformat:"02d" }} &middot; {{ next_gp.name }}</span>
+                <span class="pager-sub">{{ next_gp.circuit.name }}</span>
+            </a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+    </div>
+</main>
+
+<!-- Shared Footer -->
+<footer class="site-footer">
+    <div class="shell footer-inner">
+        <div class="footer-brand">
+            <strong>F1 DRIVERS</strong>
+            <span>Unofficial Formula One Fan Project &middot; {{ season }} Circuit Profiles</span>
+        </div>
+        <div class="footer-right">
+            <a class="back-to-top" href="#top">
+                <span>Back to top</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5"/>
+                    <polyline points="5 12 12 5 19 12"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/calendar.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}F1 Drivers | 2025 Opening Lineup{% endblock %}
+
+{% block content %}
+<div id="top"></div>
+
+{% include "includes/site_header.html" with active_page="drivers" %}
+
+<!-- Cinematic Hero Section -->
+<section class="hero" aria-labelledby="heroHeading">
+    <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-grid-pattern"></div>
+        <div class="hero-speed-lines"></div>
+    </div>
+
+    <div class="shell hero-inner">
+        <div class="hero-copy hero-enter">
+            <p class="hero-eyebrow">2025 Formula 1 Opening Lineup</p>
+            <h1 id="heroHeading" class="hero-title">
+                Meet the Grid<span class="hero-title-accent">.</span>
+            </h1>
+            <p class="hero-subtitle">
+                Explore every driver from the 2025 opening lineup with team colours,
+                racing numbers, and high-resolution studio portraits.
+            </p>
+            <div class="hero-cta-row">
+                <a class="btn-primary" href="#roster">
+                    <span>Explore Drivers</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <polyline points="19 12 12 19 5 12"/>
+                    </svg>
+                </a>
+                <span class="hero-meta-note">Press <kbd>/</kbd> to search the grid</span>
+            </div>
+        </div>
+
+        <div class="hero-stats hero-enter" aria-label="Grid summary">
+            <div class="stat-tile">
+                <span class="stat-value">{{ drivers|length }}</span>
+                <span class="stat-label">Drivers</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-value">{{ teams|length }}</span>
+                <span class="stat-label">Teams</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Roster Section -->
+<main id="main-content" class="main-content">
+    <div class="shell" id="roster">
+
+        <!-- Search, Team Filter, Sort & Team Quick-Filter Chips -->
+        <section class="controls-panel" aria-label="Filter and sort drivers">
+            <div class="controls-header">
+                <div class="controls-heading-group">
+                    <span class="controls-eyebrow">2025 Grid</span>
+                    <h2 class="controls-title">Driver Lineup</h2>
+                </div>
+                <p class="results-meta" id="resultsCount" aria-live="polite" aria-atomic="true">
+                    Showing <strong>{{ drivers|length }}</strong> of <strong>{{ drivers|length }}</strong> drivers
+                </p>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="search"
+                        class="control-input"
+                        placeholder="Search driver, team, nationality, or #..."
+                        aria-label="Search drivers by name, team, nationality, or racing number"
+                        autocomplete="off"
+                    >
+                    <span class="search-shortcut" id="searchShortcut" aria-hidden="true">/</span>
+                    <button
+                        type="button"
+                        class="search-clear"
+                        id="clearSearch"
+                        aria-label="Clear search"
+                        hidden
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="select-wrap">
+                    <label class="sr-only" for="teamFilter">Filter by team</label>
+                    <select id="teamFilter" class="control-select" aria-label="Filter by team">
+                        <option value="">All Teams</option>
+                        {% for team in teams %}
+                        <option value="{{ team }}">{{ team }}</option>
+                        {% endfor %}
+                    </select>
+                    <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </div>
+
+                <div class="select-wrap">
+                    <label class="sr-only" for="sortSelect">Sort drivers</label>
+                    <select id="sortSelect" class="control-select" aria-label="Sort drivers">
+                        <option value="name-asc">Sort: Name (A–Z)</option>
+                        <option value="name-desc">Sort: Name (Z–A)</option>
+                        <option value="number-asc">Sort: Racing Number</option>
+                        <option value="team-asc">Sort: Team (A–Z)</option>
+                    </select>
+                    <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </div>
+
+                <button type="button" class="btn-reset" id="resetFilters" disabled>
+                    Reset
+                </button>
+            </div>
+
+            <div class="chips-bar">
+                <div class="team-chips" id="teamChips" role="group" aria-label="Quick filter by team"></div>
+            </div>
+        </section>
+
+        <!-- Driver Cards Grid -->
+        <section class="driver-grid" id="driverGrid" aria-label="2025 Formula 1 Drivers">
+            {% for driver in drivers %}
+            <article
+                class="driver-card"
+                data-name="{{ driver.name }}"
+                data-team="{{ driver.team }}"
+                data-number="{{ driver.number }}"
+                data-nationality="{{ driver.nationality }}"
+                data-team-color="{{ driver.team_color }}"
+                data-image="{{ driver.image }}"
+                data-profile-url="{% url 'driver_detail' driver.pk %}"
+                style="--team-color: {{ driver.team_color }};"
+            >
+                <button
+                    type="button"
+                    class="driver-card__trigger"
+                    aria-haspopup="dialog"
+                    aria-controls="spotlightModal"
+                    aria-label="View Spotlight for {{ driver.name }}, number {{ driver.number }}, {{ driver.team }}"
+                >
+                    <div class="card-header">
+                        <div class="card-identity">
+                            <span class="card-team">{{ driver.team }}</span>
+                            <h3 class="card-name">
+                                <span class="card-name-full">{{ driver.name }}</span>
+                            </h3>
+                        </div>
+                        <span class="card-number" aria-hidden="true">{{ driver.number }}</span>
+                    </div>
+
+                    <div class="card-stage{% if not driver.image %} is-fallback{% endif %}">
+                        <div class="card-portrait-wrap">
+                            {% if driver.image %}
+                            <img
+                                class="card-portrait"
+                                src="{{ driver.image }}"
+                                alt="{{ driver.name }}"
+                                {% if forloop.counter <= 4 %}loading="eager" fetchpriority="high" decoding="sync"{% else %}loading="lazy" decoding="async"{% endif %}
+                            >
+                            {% endif %}
+                            <div class="card-placeholder" aria-hidden="true">{{ driver.number }}</div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer-row">
+                        <span class="nationality-pill">
+                            <span class="flag-slot" aria-hidden="true" hidden></span>
+                            <span class="nationality-text">{{ driver.nationality }}</span>
+                        </span>
+                        <span class="card-cta" aria-hidden="true">
+                            <span>View Spotlight</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                <polyline points="13 6 19 12 13 18"/>
+                            </svg>
+                        </span>
+                    </div>
+                </button>
+            </article>
+            {% endfor %}
+        </section>
+
+        <!-- Empty Search/Filter State -->
+        <div class="empty-state" id="noResults" hidden>
+            <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+            </div>
+            <h2 class="empty-title">No drivers match your filters</h2>
+            <p class="empty-copy">
+                Try clearing your search term or selecting a different team from the lineup.
+            </p>
+            <button type="button" class="btn-primary" id="emptyResetBtn">Reset Filters</button>
+        </div>
+
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+    <div class="shell footer-inner">
+        <div class="footer-brand">
+            <strong>F1 DRIVERS</strong>
+            <span>Unofficial Formula One Fan Project &middot; 2025 Opening Lineup</span>
+        </div>
+        <div class="footer-right">
+            <a class="back-to-top" href="#top">
+                <span>Back to top</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5"/>
+                    <polyline points="5 12 12 5 19 12"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+
+<!-- Driver Spotlight Modal (Existing DB fields only) -->
+<dialog
+    class="spotlight-modal"
+    id="spotlightModal"
+    aria-modal="true"
+    aria-labelledby="spotlightName"
+>
+    <div class="spotlight-accent-bar" aria-hidden="true"></div>
+
+    <button
+        type="button"
+        class="spotlight-close"
+        id="spotlightClose"
+        aria-label="Close driver spotlight"
+    >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+    </button>
+
+    <div class="spotlight-layout">
+        <div class="spotlight-stage" id="spotlightStage">
+            <span class="spotlight-watermark" id="spotlightWatermark" aria-hidden="true"></span>
+            <img class="spotlight-portrait" id="spotlightPortrait" alt="">
+            <div class="spotlight-placeholder" id="spotlightPlaceholder" aria-hidden="true"></div>
+        </div>
+
+        <div class="spotlight-details">
+            <div class="spotlight-eyebrow">
+                <span class="team-dot" aria-hidden="true"></span>
+                <span id="spotlightTeam"></span>
+            </div>
+
+            <h2 class="spotlight-name" id="spotlightName"></h2>
+            <p class="spotlight-tag">2025 Opening Lineup Profile</p>
+
+            <div class="spotlight-specs">
+                <div class="spec-card">
+                    <div class="spec-label">Racing Number</div>
+                    <div class="spec-value spec-value--number" id="spotlightNumber"></div>
+                </div>
+
+                <div class="spec-card">
+                    <div class="spec-label">Team</div>
+                    <div class="spec-value" id="spotlightTeamSpec"></div>
+                </div>
+
+                <div class="spec-card">
+                    <div class="spec-label">Nationality</div>
+                    <div class="spec-value">
+                        <span class="iso-badge" id="spotlightIso" hidden></span>
+                        <span id="spotlightNationality"></span>
+                    </div>
+                </div>
+
+                <div class="spec-card">
+                    <div class="spec-label">Team Colour</div>
+                    <div class="spec-value">
+                        <span class="spec-swatch" aria-hidden="true"></span>
+                        <span class="spec-hex" id="spotlightColorHex"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="spotlight-actions">
+                <a class="btn-primary" id="spotlightProfileLink" href="#">
+                    <span>View Full Profile</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+                <button type="button" class="btn-secondary" id="spotlightFilterTeam"></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="spotlight-nav">
+        <button type="button" class="spotlight-nav-btn" id="spotlightPrev" aria-label="Previous driver">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            <span class="spotlight-nav-label">Previous</span>
+        </button>
+
+        <span class="spotlight-position" id="spotlightPosition" aria-live="polite"></span>
+
+        <button type="button" class="spotlight-nav-btn" id="spotlightNext" aria-label="Next driver">
+            <span class="spotlight-nav-label">Next</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        </button>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/app.js' %}" defer></script>
+{% endblock %}

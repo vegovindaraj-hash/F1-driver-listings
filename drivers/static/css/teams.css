@@ -1,0 +1,938 @@
+/* ==========================================================================
+   F1Drivers — Shared Navigation Tabs + Team Listing & Detail Pages (v3.1)
+   Reuses theme.css design tokens and app.css shared chrome/typography.
+   ========================================================================== */
+
+/* 1. Teams Listing Hero & Search Bar
+   (Shared .nav-primary / .nav-tab / .profile-team-link rules live in app.css.) */
+.teams-body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+}
+
+.teams-hero {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--hero-bg);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: clamp(2.25rem, 4.8vw, 3.75rem) 0 clamp(1.85rem, 3.6vw, 2.75rem);
+}
+
+.teams-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) auto;
+    align-items: end;
+    gap: 1.5rem 2.5rem;
+}
+
+.teams-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4.4rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.teams-controls {
+    padding: 0 0 1.25rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.teams-controls-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+}
+
+/* 4. Car Visual Stage (Real 16:9 Photo OR Bespoke Local Chassis Schematic) */
+.car-visual-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 6.2;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--stage-base);
+    background-image:
+        linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    border-block: 1px solid var(--border-subtle);
+}
+
+.car-visual-stage.has-photo:not(.is-blueprint) {
+    aspect-ratio: 16 / 9;
+    background-image: none;
+    background-color: #0b0c0f;
+}
+
+@supports (background: color-mix(in srgb, red 14%, transparent)) {
+    .car-visual-stage.is-blueprint {
+        background-image:
+            radial-gradient(
+                ellipse 74% 88% at 50% 62%,
+                color-mix(in srgb, var(--team-color) 18%, transparent) 0%,
+                transparent 74%
+            ),
+            linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px);
+        background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    [data-theme="light"] .car-visual-stage.is-blueprint {
+        background-image:
+            radial-gradient(
+                ellipse 74% 88% at 50% 62%,
+                color-mix(in srgb, var(--team-color) 14%, transparent) 0%,
+                transparent 76%
+            ),
+            linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px);
+    }
+}
+
+.team-car-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    padding: 0;
+    display: block;
+    position: relative;
+    z-index: 2;
+    transition: transform var(--dur-med) var(--ease-out);
+}
+
+.team-card:hover .car-visual-stage.has-photo:not(.is-blueprint) .team-car-img {
+    transform: scale(1.025);
+}
+
+.car-photo-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.72) 0%,
+        rgba(0, 0, 0, 0.22) 30%,
+        rgba(0, 0, 0, 0) 56%
+    );
+    pointer-events: none;
+}
+
+.car-photo-chassis {
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.car-photo-event {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(12, 14, 18, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(4px);
+    white-space: nowrap;
+}
+
+.car-visual-stage.is-blueprint .car-photo-overlay,
+.car-visual-stage.is-blueprint + .car-photo-credit {
+    display: none;
+}
+
+.car-photo-credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    padding: 7px 22px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.car-photo-credit a {
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 2px;
+}
+
+.car-photo-credit a:hover {
+    color: var(--accent-red-text);
+    text-decoration-color: currentColor;
+}
+
+.car-photo-mod {
+    color: var(--text-muted);
+}
+
+.team-hero-car .car-photo-credit {
+    padding: 8px 14px;
+    border-bottom: none;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.teams-credits-panel {
+    margin-top: 2.5rem;
+    padding: 18px 22px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+}
+
+.credits-note {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.credits-note a,
+.credits-list a,
+.photo-credit-detail a {
+    color: var(--accent-red-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.credits-list {
+    margin-top: 12px;
+    padding-left: 18px;
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.credits-list strong {
+    color: var(--text-primary);
+}
+
+.photo-credit-detail {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.photo-credit-meta {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.car-blueprint {
+    display: none;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px 10px;
+}
+
+.car-visual-stage.is-blueprint .team-car-img {
+    display: none;
+}
+
+.car-visual-stage.is-blueprint .car-blueprint {
+    display: flex;
+}
+
+.car-blueprint-svg {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    max-height: 78%;
+    color: var(--text-primary);
+}
+
+.car-blueprint-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.blueprint-chassis {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.blueprint-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* 5. Two-Column Landscape Team Cards Grid */
+.teams-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.team-card {
+    --team-color: var(--accent-red);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    transition:
+        transform var(--dur-med) var(--ease-out),
+        box-shadow var(--dur-med) var(--ease-out),
+        border-color var(--dur-med) var(--ease-out);
+}
+
+.team-card[hidden] {
+    display: none;
+}
+
+.team-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    z-index: 4;
+    background: var(--team-color);
+}
+
+.team-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-strong);
+}
+
+@supports (border-color: color-mix(in srgb, red 40%, transparent)) {
+    .team-card:hover {
+        border-color: color-mix(in srgb, var(--team-color) 48%, var(--border-default));
+    }
+}
+
+.team-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px 16px;
+}
+
+.team-card-titles {
+    min-width: 0;
+}
+
+.team-card-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.team-card-bar {
+    width: 12px;
+    height: 3px;
+    border-radius: 1px;
+    background: var(--team-color);
+    flex-shrink: 0;
+}
+
+.team-card-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 2.5vw, 2.15rem);
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.team-card-fullname {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.team-card-location {
+    text-align: right;
+    flex-shrink: 0;
+    max-width: 210px;
+}
+
+.location-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.location-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-top: 2px;
+}
+
+/* Spec strip under car visual */
+.team-spec-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+}
+
+.team-spec-item {
+    min-width: 0;
+}
+
+.team-spec-k {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.team-spec-v {
+    display: block;
+    margin-top: 2px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Driver pairing mini-cards inside each team card */
+.team-drivers-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px 22px;
+}
+
+.mini-driver-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px 8px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    min-width: 0;
+    transition:
+        border-color var(--dur-fast) var(--ease-std),
+        background-color var(--dur-fast) var(--ease-std),
+        transform var(--dur-fast) var(--ease-out);
+}
+
+.mini-driver-link:hover {
+    border-color: var(--team-color);
+    background: var(--bg-elevated-hover);
+    transform: translateY(-1px);
+}
+
+.mini-driver-avatar {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+    background: var(--stage-base);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+@supports (background: color-mix(in srgb, red 18%, transparent)) {
+    .mini-driver-avatar {
+        background: radial-gradient(
+            circle at 50% 42%,
+            color-mix(in srgb, var(--team-color) 28%, transparent) 0%,
+            var(--stage-base) 82%
+        );
+    }
+}
+
+.mini-driver-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+}
+
+.mini-driver-num-fallback {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--text-muted);
+    align-self: center;
+}
+
+.mini-driver-info {
+    min-width: 0;
+}
+
+.mini-driver-num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-muted);
+}
+
+.mini-driver-name {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.team-card-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 22px 18px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.team-card-wcc {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.team-card-wcc strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-right: 4px;
+}
+
+.team-explore-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: var(--radius-xs);
+    background: var(--accent-red);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+        background-color var(--dur-fast) var(--ease-std),
+        transform var(--dur-fast) var(--ease-out);
+}
+
+.team-explore-btn svg {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.team-explore-btn:hover {
+    background: var(--accent-red-hover);
+    transform: translateY(-1px);
+}
+
+.team-explore-btn:hover svg {
+    transform: translateX(3px);
+}
+
+/* 6. Individual Team Detail Page */
+.team-hero {
+    --team-color: var(--accent-red);
+    position: relative;
+    overflow: hidden;
+    background-color: var(--hero-bg);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: clamp(2rem, 4.5vw, 3.25rem) 0 clamp(2rem, 4vw, 2.75rem);
+}
+
+.team-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    z-index: 3;
+    background: var(--team-color);
+}
+
+.team-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 2rem 3rem;
+}
+
+.team-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 5.8vw, 4.6rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.team-hero-subtitle {
+    margin-top: 0.7rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.team-hero-meta {
+    margin-top: 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+}
+
+.team-hero-car {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-card);
+}
+
+.team-hero-car .car-visual-stage {
+    aspect-ratio: 16 / 9;
+    border: none;
+}
+
+.team-hero-car .car-visual-stage.is-blueprint {
+    aspect-ratio: 16 / 8.2;
+}
+
+.team-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.team-drivers-section {
+    margin-top: 2.5rem;
+}
+
+.team-drivers-showcase {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.team-driver-feature {
+    --team-color: var(--accent-red);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(140px, 0.42fr) minmax(0, 0.58fr);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+    transition:
+        transform var(--dur-med) var(--ease-out),
+        border-color var(--dur-med) var(--ease-out),
+        box-shadow var(--dur-med) var(--ease-out);
+}
+
+.team-driver-feature::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--team-color);
+    z-index: 2;
+}
+
+.team-driver-feature:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+    border-color: var(--border-strong);
+}
+
+.team-driver-stage {
+    position: relative;
+    min-height: 210px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 14px 10px 0;
+    background: var(--stage-base);
+}
+
+@supports (background: color-mix(in srgb, red 20%, transparent)) {
+    .team-driver-stage {
+        background:
+            radial-gradient(
+                circle at 50% 42%,
+                color-mix(in srgb, var(--team-color) 26%, transparent) 0%,
+                transparent 76%
+            ),
+            var(--stage-base);
+    }
+}
+
+.team-driver-stage img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: var(--portrait-shadow);
+}
+
+.team-driver-info {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.team-driver-number {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 0.9;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.team-driver-name {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.team-driver-nat {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+}
+
+.team-driver-cta {
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-red-text);
+}
+
+.team-driver-cta svg {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.team-driver-feature:hover .team-driver-cta svg {
+    transform: translateX(3px);
+}
+
+/* 7. Responsive Breakpoints */
+@media (max-width: 1140px) {
+    .teams-grid {
+        gap: 18px;
+    }
+
+    .team-card-head,
+    .team-spec-strip,
+    .team-drivers-pair,
+    .team-card-footer,
+    .car-photo-credit {
+        padding-inline: 16px;
+    }
+
+    .team-drivers-pair {
+        gap: 8px;
+    }
+
+    .mini-driver-link {
+        gap: 8px;
+        padding: 6px 8px 6px 6px;
+    }
+
+    .mini-driver-avatar {
+        width: 44px;
+        height: 44px;
+    }
+
+    .mini-driver-name {
+        font-size: 0.98rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .teams-hero-inner,
+    .team-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .team-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .team-drivers-showcase {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .teams-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .team-card-head {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .team-card-location {
+        text-align: left;
+        max-width: none;
+    }
+
+    .team-spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .team-spec-strip .team-spec-item:last-child {
+        grid-column: 1 / -1;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-subtle);
+    }
+}
+
+@media (max-width: 600px) {
+    .teams-controls-row {
+        grid-template-columns: 1fr;
+    }
+
+    .team-drivers-pair {
+        grid-template-columns: 1fr;
+    }
+
+    .team-card-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .team-explore-btn {
+        justify-content: center;
+    }
+
+    .team-driver-feature {
+        grid-template-columns: 1fr;
+    }
+
+    .team-driver-stage {
+        min-height: 190px;
+    }
+
+    .blueprint-label {
+        display: none;
+    }
+}
+
+/* 8. Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .team-card:hover,
+    .team-card:hover .car-visual-stage.has-photo:not(.is-blueprint) .team-car-img,
+    .mini-driver-link:hover,
+    .team-explore-btn:hover,
+    .team-driver-feature:hover,
+    .profile-team-link:hover svg {
+        transform: none !important;
+    }
+}

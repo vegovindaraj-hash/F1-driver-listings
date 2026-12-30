@@ -1,0 +1,165 @@
+/* ==========================================================================
+   F1Drivers — Design Tokens & Theme System (Dark Default + Light Mode)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Core surfaces — obsidian, carbon, charcoal */
+    --bg-canvas: #08080b;
+    --bg-surface: #0f1015;
+    --bg-elevated: #14151c;
+    --bg-elevated-hover: #1a1b24;
+    --bg-subtle: #1c1e28;
+    --bg-input: #111218;
+    --bg-glass: rgba(10, 10, 14, 0.78);
+    --bg-glass-strong: rgba(14, 15, 21, 0.9);
+    --bg-backdrop: rgba(4, 4, 8, 0.8);
+
+    /* Borders & hairlines */
+    --border-subtle: rgba(255, 255, 255, 0.075);
+    --border-default: rgba(255, 255, 255, 0.13);
+    --border-strong: rgba(255, 255, 255, 0.24);
+
+    /* High-contrast typography */
+    --text-primary: #f5f6f8;
+    --text-secondary: #b7bcc8;
+    --text-muted: #8b91a1;
+    --text-inverse: #0a0b0f;
+
+    /* Motorsport crimson accent */
+    --accent-red: #e10600;
+    --accent-red-hover: #f41c15;
+    --accent-red-active: #c20500;
+    --accent-red-soft: rgba(225, 6, 0, 0.14);
+    --accent-red-border: rgba(225, 6, 0, 0.42);
+    --accent-red-text: #ff5b54;
+
+    /* Portrait stage */
+    --stage-base: #101118;
+    --stage-vignette: rgba(8, 8, 12, 0.42);
+    --stage-grid: rgba(255, 255, 255, 0.03);
+    --watermark-color: rgba(255, 255, 255, 0.06);
+    --portrait-shadow: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.48));
+    --number-badge-bg: rgba(8, 9, 13, 0.76);
+    --number-badge-border: rgba(255, 255, 255, 0.16);
+    --number-badge-text: #f8f9fb;
+
+    /* Hero atmosphere */
+    --hero-bg: #0a0a0f;
+    --hero-glow-primary: rgba(225, 6, 0, 0.24);
+    --hero-glow-secondary: rgba(225, 6, 0, 0.08);
+    --hero-grid-line: rgba(255, 255, 255, 0.045);
+    --hero-stripe: rgba(255, 255, 255, 0.035);
+
+    /* Elevation shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+    --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.36);
+    --shadow-card-hover: 0 22px 46px rgba(0, 0, 0, 0.56);
+    --shadow-modal: 0 30px 84px rgba(0, 0, 0, 0.76);
+
+    /* Focus & selection */
+    --focus-ring: #ff5b54;
+    --swatch-ring: rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    /* Core surfaces — crisp paddock alabaster & white */
+    --bg-canvas: #f4f5f7;
+    --bg-surface: #ffffff;
+    --bg-elevated: #ffffff;
+    --bg-elevated-hover: #fcfcfd;
+    --bg-subtle: #ebedf2;
+    --bg-input: #ffffff;
+    --bg-glass: rgba(255, 255, 255, 0.85);
+    --bg-glass-strong: rgba(255, 255, 255, 0.94);
+    --bg-backdrop: rgba(12, 14, 20, 0.58);
+
+    /* Borders & hairlines */
+    --border-subtle: rgba(15, 18, 25, 0.08);
+    --border-default: rgba(15, 18, 25, 0.14);
+    --border-strong: rgba(15, 18, 25, 0.24);
+
+    /* High-contrast typography */
+    --text-primary: #0f1117;
+    --text-secondary: #3f4654;
+    --text-muted: #5d6575;
+    --text-inverse: #f5f6f8;
+
+    /* Motorsport crimson accent (tuned for AA+ on light surfaces) */
+    --accent-red: #c80500;
+    --accent-red-hover: #ab0400;
+    --accent-red-active: #8f0300;
+    --accent-red-soft: rgba(200, 5, 0, 0.085);
+    --accent-red-border: rgba(200, 5, 0, 0.3);
+    --accent-red-text: #b30500;
+
+    /* Portrait stage — slightly deeper neutral pedestal keeps white suits crisp */
+    --stage-base: #e4e7ee;
+    --stage-vignette: rgba(15, 20, 32, 0.1);
+    --stage-grid: rgba(15, 18, 25, 0.045);
+    --watermark-color: rgba(15, 18, 25, 0.075);
+    --portrait-shadow: drop-shadow(0 12px 18px rgba(15, 20, 32, 0.18));
+    --number-badge-bg: rgba(255, 255, 255, 0.88);
+    --number-badge-border: rgba(15, 18, 25, 0.14);
+    --number-badge-text: #0f1117;
+
+    /* Hero atmosphere */
+    --hero-bg: #eceef3;
+    --hero-glow-primary: rgba(200, 5, 0, 0.14);
+    --hero-glow-secondary: rgba(15, 18, 25, 0.04);
+    --hero-grid-line: rgba(15, 18, 25, 0.05);
+    --hero-stripe: rgba(15, 18, 25, 0.03);
+
+    /* Elevation shadows */
+    --shadow-sm: 0 2px 8px rgba(15, 18, 25, 0.05);
+    --shadow-card: 0 4px 18px rgba(15, 18, 25, 0.065), 0 1px 2px rgba(15, 18, 25, 0.04);
+    --shadow-card-hover: 0 18px 38px rgba(15, 18, 25, 0.12), 0 2px 6px rgba(15, 18, 25, 0.06);
+    --shadow-modal: 0 28px 72px rgba(15, 18, 25, 0.24);
+
+    /* Focus & selection */
+    --focus-ring: #c80500;
+    --swatch-ring: rgba(15, 18, 25, 0.24);
+}
+
+/* Shared typography, radii, layout & motion tokens */
+:root {
+    --font-display: "Rajdhani", "Bahnschrift", "DIN Alternate", "Segoe UI Semibold", "Arial Narrow", system-ui, -apple-system, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+    --container-max: 1320px;
+    --header-height: 68px;
+
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 22px;
+    --radius-pill: 999px;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+    --dur-fast: 150ms;
+    --dur-med: 240ms;
+    --dur-slow: 380ms;
+}
+
+/* Scoped smooth transition applied briefly during explicit theme toggles */
+.theme-transitioning,
+.theme-transitioning body,
+.theme-transitioning .site-header,
+.theme-transitioning .hero,
+.theme-transitioning .controls-panel,
+.theme-transitioning .driver-card,
+.theme-transitioning .card-stage,
+.theme-transitioning .site-footer,
+.theme-transitioning .spotlight-modal {
+    transition:
+        background-color 260ms var(--ease-std),
+        border-color 260ms var(--ease-std),
+        color 260ms var(--ease-std),
+        box-shadow 260ms var(--ease-std) !important;
+}

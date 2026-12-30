@@ -1,0 +1,75 @@
+<div class="car-visual-stage{% if team.car_image %} has-photo{% else %} is-blueprint{% endif %}" data-car-stage>
+    {% if team.car_image %}
+    <img
+        class="team-car-img"
+        src="{{ team.car_image }}"
+        alt="{{ team.full_name }} {{ team.chassis }}{% if photo_credit %} driven by {{ photo_credit.driver_subject }} at the {{ photo_credit.event }} (Photo: {{ photo_credit.photographer }}, {{ photo_credit.license_short }}){% endif %}"
+        loading="{% if eager %}eager{% else %}lazy{% endif %}"
+        decoding="async"
+        {% if photo_credit %}width="{{ photo_credit.optimized_width }}" height="{{ photo_credit.optimized_height }}"{% endif %}
+    >
+    <div class="car-photo-overlay" aria-hidden="true">
+        <span class="car-photo-chassis">{{ team.chassis|default:"2025 CAR" }}</span>
+        {% if photo_credit %}
+        <span class="car-photo-event">Austrian GP 2025</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="car-blueprint" aria-hidden="true">
+        <svg class="car-blueprint-svg" viewBox="0 0 640 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground & subtle telemetry airflow lines -->
+            <line x1="24" y1="146" x2="616" y2="146" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+            <path d="M40 94C110 92 150 72 230 62C310 52 380 48 475 56" stroke="var(--team-color)" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="6 6"/>
+            <path d="M22 106C98 104 148 92 218 82" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+
+            <!-- Original Formula 1 side-profile chassis silhouette -->
+            <!-- Rear wing -->
+            <path d="M518 68L546 66L558 102L526 106L518 68Z" fill="var(--team-color)" fill-opacity="0.22" stroke="var(--team-color)" stroke-width="1.8" stroke-linejoin="round"/>
+            <line x1="514" y1="74" x2="554" y2="70" stroke="var(--team-color)" stroke-width="2.4" stroke-linecap="round"/>
+
+            <!-- Engine cover, airbox, cockpit & monocoque -->
+            <path d="M74 128L128 112L196 100L256 90L298 62L334 62L364 80L464 88L518 104L532 126L500 132L144 134L74 128Z" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.72" stroke-width="2" stroke-linejoin="round"/>
+
+            <!-- Livery speed stripe accent -->
+            <path d="M138 119L236 102L338 96L470 100L514 114L492 122L334 116L220 120L138 119Z" fill="var(--team-color)" fill-opacity="0.36"/>
+
+            <!-- Halo & cockpit opening -->
+            <path d="M242 94C256 76 286 72 308 78" stroke="currentColor" stroke-opacity="0.88" stroke-width="3" stroke-linecap="round"/>
+            <line x1="292" y1="75" x2="294" y2="92" stroke="currentColor" stroke-opacity="0.7" stroke-width="2"/>
+
+            <!-- Front wing -->
+            <path d="M56 132L96 116L114 126L114 136L56 136Z" fill="var(--team-color)" fill-opacity="0.28" stroke="var(--team-color)" stroke-width="1.6" stroke-linejoin="round"/>
+
+            <!-- Underfloor edge -->
+            <line x1="196" y1="138" x2="454" y2="138" stroke="var(--team-color)" stroke-width="2.2" stroke-linecap="round"/>
+
+            <!-- Front wheel -->
+            <circle cx="152" cy="118" r="27" fill="var(--stage-base)" stroke="currentColor" stroke-opacity="0.82" stroke-width="3"/>
+            <circle cx="152" cy="118" r="17" fill="none" stroke="var(--team-color)" stroke-width="2" stroke-opacity="0.85"/>
+            <circle cx="152" cy="118" r="5" fill="currentColor" fill-opacity="0.65"/>
+
+            <!-- Rear wheel -->
+            <circle cx="484" cy="116" r="29" fill="var(--stage-base)" stroke="currentColor" stroke-opacity="0.82" stroke-width="3"/>
+            <circle cx="484" cy="116" r="18" fill="none" stroke="var(--team-color)" stroke-width="2" stroke-opacity="0.85"/>
+            <circle cx="484" cy="116" r="5.5" fill="currentColor" fill-opacity="0.65"/>
+        </svg>
+
+        <div class="car-blueprint-meta">
+            <span class="blueprint-chassis">{{ team.chassis|default:"2025 CHASSIS" }}</span>
+            <span class="blueprint-label">Technical Schematic &middot; Fallback visual</span>
+        </div>
+    </div>
+</div>
+{% if photo_credit %}
+<p class="car-photo-credit">
+    <span>Photo: <a href="{{ photo_credit.source_url }}" target="_blank" rel="noopener noreferrer">{{ photo_credit.photographer }}</a></span>
+    <span aria-hidden="true">&middot;</span>
+    <span>{{ photo_credit.event }}</span>
+    <span aria-hidden="true">&middot;</span>
+    <a href="{{ photo_credit.license_url }}" target="_blank" rel="noopener noreferrer">{{ photo_credit.license_short }}</a>
+    {% if photo_credit.modified %}
+    <span class="car-photo-mod">(optimized {{ photo_credit.optimized_format }})</span>
+    {% endif %}
+</p>
+{% endif %}

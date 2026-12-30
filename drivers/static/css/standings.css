@@ -1,0 +1,1202 @@
+/* ==========================================================================
+   F1Drivers — 2025 Championship Standings (Version 3.3)
+   Reuses theme.css tokens, app.css chrome, and editorial motorsport hierarchy.
+   ========================================================================== */
+
+:root {
+    --metal-gold: #d4af37;
+    --metal-gold-soft: rgba(212, 175, 55, 0.14);
+    --metal-gold-border: rgba(212, 175, 55, 0.5);
+    --metal-gold-text: #f0cf65;
+
+    --metal-silver: #a8b3c2;
+    --metal-silver-soft: rgba(168, 179, 194, 0.14);
+    --metal-silver-border: rgba(168, 179, 194, 0.48);
+    --metal-silver-text: #cfd7e2;
+
+    --metal-bronze: #cd7f48;
+    --metal-bronze-soft: rgba(205, 127, 72, 0.14);
+    --metal-bronze-border: rgba(205, 127, 72, 0.48);
+    --metal-bronze-text: #e3a273;
+}
+
+[data-theme="light"] {
+    --metal-gold: #b38712;
+    --metal-gold-soft: rgba(179, 135, 18, 0.12);
+    --metal-gold-border: rgba(179, 135, 18, 0.45);
+    --metal-gold-text: #856108;
+
+    --metal-silver: #5e6a7a;
+    --metal-silver-soft: rgba(94, 106, 122, 0.12);
+    --metal-silver-border: rgba(94, 106, 122, 0.42);
+    --metal-silver-text: #434d5b;
+
+    --metal-bronze: #9e5826;
+    --metal-bronze-soft: rgba(158, 88, 38, 0.12);
+    --metal-bronze-border: rgba(158, 88, 38, 0.42);
+    --metal-bronze-text: #7d4218;
+}
+
+/* 1. Hero */
+.standings-body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+}
+
+.standings-hero {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--hero-bg);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: clamp(2.25rem, 4.6vw, 3.6rem) 0 clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.standings-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) auto;
+    align-items: end;
+    gap: 1.5rem 2.5rem;
+}
+
+.standings-hero-inner > * {
+    min-width: 0;
+}
+
+/* Shared editorial section header & sources styles (matches profile.css) */
+.standings-body .section-header-inline {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+}
+
+.standings-body .section-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-red-text);
+    margin-bottom: 4px;
+}
+
+.standings-body .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.6vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.standings-body .section-note {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.standings-sources {
+    margin-top: 2.25rem;
+    padding: 18px 22px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+}
+
+.standings-body .sources-heading {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.standings-body .sources-links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+
+.standings-body .sources-links a {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent-red-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.standings-body .sources-links a:hover {
+    color: var(--text-primary);
+}
+
+.standings-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5.6vw, 4.25rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+/* 2. Tablist */
+.standings-tablist-wrap {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.standings-tablist {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.standings-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 18px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color var(--dur-fast) var(--ease-std);
+}
+
+.standings-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    background: var(--accent-red);
+    transform: scaleX(0);
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.standings-tab:hover,
+.standings-tab.is-active {
+    color: var(--text-primary);
+}
+
+.standings-tab.is-active::after {
+    transform: scaleX(1);
+}
+
+.tab-count {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+}
+
+.standings-tab.is-active .tab-count {
+    background: var(--accent-red-soft);
+    border-color: var(--accent-red-border);
+    color: var(--accent-red-text);
+}
+
+.standings-panel[hidden] {
+    display: none;
+}
+
+/* 3. Top-Three Podium Showcase */
+.podium-section {
+    margin-bottom: 2.5rem;
+}
+
+.podium-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: end;
+}
+
+.podium-card {
+    --team-color: var(--accent-red);
+    --medal-color: var(--metal-silver);
+    --medal-soft: var(--metal-silver-soft);
+    --medal-border: var(--metal-silver-border);
+    --medal-text: var(--metal-silver-text);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--medal-border);
+    box-shadow: var(--shadow-card);
+    transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out);
+}
+
+.podium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.podium-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    z-index: 3;
+    background: var(--medal-color);
+}
+
+.podium-card--gold {
+    --medal-color: var(--metal-gold);
+    --medal-soft: var(--metal-gold-soft);
+    --medal-border: var(--metal-gold-border);
+    --medal-text: var(--metal-gold-text);
+}
+
+.podium-card--silver {
+    --medal-color: var(--metal-silver);
+    --medal-soft: var(--metal-silver-soft);
+    --medal-border: var(--metal-silver-border);
+    --medal-text: var(--metal-silver-text);
+}
+
+.podium-card--bronze {
+    --medal-color: var(--metal-bronze);
+    --medal-soft: var(--metal-bronze-soft);
+    --medal-border: var(--metal-bronze-border);
+    --medal-text: var(--metal-bronze-text);
+}
+
+.podium-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 10px;
+}
+
+.podium-rank {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--medal-text);
+}
+
+.podium-medal {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: var(--medal-soft);
+    border: 1px solid var(--medal-border);
+    color: var(--medal-text);
+}
+
+.podium-stage {
+    position: relative;
+    height: 210px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 10px 14px 0;
+    background: var(--stage-base);
+    border-block: 1px solid var(--border-subtle);
+    overflow: hidden;
+}
+
+.podium-card--gold .podium-stage {
+    height: 252px;
+}
+
+@supports (background: color-mix(in srgb, red 20%, transparent)) {
+    .podium-stage {
+        background:
+            radial-gradient(
+                ellipse 78% 85% at 50% 42%,
+                color-mix(in srgb, var(--team-color) 24%, transparent) 0%,
+                transparent 76%
+            ),
+            var(--stage-base);
+    }
+}
+
+.podium-portrait {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: var(--portrait-shadow);
+}
+
+.podium-initials {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    align-self: center;
+}
+
+.podium-body {
+    padding: 16px 18px 18px;
+}
+
+.podium-team {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.team-bar-inline {
+    width: 10px;
+    height: 3px;
+    border-radius: 1px;
+    background: var(--team-color);
+    flex-shrink: 0;
+}
+
+.podium-nat {
+    margin-left: auto;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border-default);
+    font-size: 10.5px;
+    color: var(--text-secondary);
+}
+
+.podium-name {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.02;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.podium-card--gold .podium-name {
+    font-size: 1.9rem;
+}
+
+.podium-points-row {
+    margin-top: 12px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.podium-points {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.podium-points-val {
+    font-family: var(--font-display);
+    font-size: 2.3rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.podium-points-unit {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+}
+
+.podium-gap {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--medal-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.podium-link {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-red-text);
+}
+
+.podium-link svg {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.podium-link:hover svg {
+    transform: translateX(3px);
+}
+
+/* 4. Search Bar */
+.standings-controls {
+    padding-bottom: 1.15rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.standings-controls-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+}
+
+/* 5. Standings Tables */
+.standings-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+}
+
+.standings-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.standings-table thead {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-default);
+}
+
+.standings-table th {
+    padding: 13px 14px;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.standings-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+}
+
+.standing-row:last-child td {
+    border-bottom: none;
+}
+
+.standing-row {
+    transition: background-color var(--dur-fast) var(--ease-std);
+}
+
+.standing-row:hover {
+    background: var(--bg-elevated-hover);
+}
+
+.standing-row.is-champion {
+    background: var(--metal-gold-soft);
+}
+
+.standing-row[hidden] {
+    display: none;
+}
+
+.col-pos {
+    width: 68px;
+}
+
+.pos-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 30px;
+    padding: 0 7px;
+    border-radius: 5px;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+}
+
+.pos-gold {
+    background: var(--metal-gold-soft);
+    border-color: var(--metal-gold-border);
+    color: var(--metal-gold-text);
+}
+
+.pos-silver {
+    background: var(--metal-silver-soft);
+    border-color: var(--metal-silver-border);
+    color: var(--metal-silver-text);
+}
+
+.pos-bronze {
+    background: var(--metal-bronze-soft);
+    border-color: var(--metal-bronze-border);
+    color: var(--metal-bronze-text);
+}
+
+.driver-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.driver-thumb {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--stage-base);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+@supports (background: color-mix(in srgb, red 18%, transparent)) {
+    .driver-thumb {
+        background: radial-gradient(
+            circle at 50% 42%,
+            color-mix(in srgb, var(--team-color) 25%, transparent) 0%,
+            var(--stage-base) 82%
+        );
+    }
+}
+
+.driver-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+}
+
+.driver-thumb-initials {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    align-self: center;
+}
+
+.driver-cell-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.row-driver-link,
+.row-driver-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+}
+
+.row-driver-link:hover {
+    color: var(--accent-red-text);
+}
+
+.champ-pill {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--metal-gold-soft);
+    border: 1px solid var(--metal-gold-border);
+    color: var(--metal-gold-text);
+    vertical-align: middle;
+}
+
+.roster-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    color: var(--text-muted);
+}
+
+.seat-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.nat-code {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+}
+
+.team-cell {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.team-stripe {
+    width: 4px;
+    height: 22px;
+    border-radius: 2px;
+    background: var(--team-color);
+    flex-shrink: 0;
+}
+
+.row-team-link {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.row-team-link--strong {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-right: 8px;
+}
+
+.row-team-link:hover {
+    color: var(--accent-red-text);
+}
+
+.col-points {
+    min-width: 148px;
+}
+
+.points-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.points-val {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 42px;
+    color: var(--text-primary);
+}
+
+.points-track {
+    flex: 1;
+    height: 6px;
+    min-width: 56px;
+    border-radius: 99px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+}
+
+.points-fill {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--team-color);
+}
+
+.gap-val,
+.share-val {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.gap-val.is-leader {
+    color: var(--metal-gold-text);
+}
+
+.col-action {
+    text-align: right;
+    width: 104px;
+}
+
+.row-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 5px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+}
+
+.row-profile-btn svg {
+    width: 12px;
+    height: 12px;
+}
+
+.row-profile-btn:hover {
+    border-color: var(--team-color);
+    color: var(--accent-red-text);
+}
+
+.row-unlinked {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* 6. Constructors' Champion Banner */
+.constructor-champion {
+    --team-color: #ff8000;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 26px 28px;
+    margin-bottom: 2rem;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--metal-gold-border);
+    box-shadow: var(--shadow-card);
+}
+
+.constructor-champion::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--metal-gold), var(--team-color));
+}
+
+.champion-crown-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--metal-gold-soft);
+    border: 1px solid var(--metal-gold-border);
+    color: var(--metal-gold-text);
+}
+
+.champion-team-name {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4.4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 0.95;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.champion-pts-line {
+    margin-top: 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.champion-pts-num {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.champion-pts-unit {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.champion-share {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+}
+
+.champ-car-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    background: #0b0c0f;
+}
+
+.champ-car-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.champ-car-tag {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(12, 14, 18, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.champ-car-credit {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.champ-car-credit a,
+.standings-credits-note a {
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.champ-car-credit a:hover,
+.standings-credits-note a:hover {
+    color: var(--accent-red-text);
+}
+
+/* 7. Horizontal Constructors' Points Bar Chart */
+.chart-card {
+    margin-bottom: 2rem;
+    padding: 22px 24px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+}
+
+.points-chart {
+    list-style: none;
+    margin-top: 16px;
+    display: grid;
+    gap: 12px;
+}
+
+.chart-row {
+    --team-color: var(--accent-red);
+    display: grid;
+    grid-template-columns: minmax(150px, 195px) minmax(0, 1fr) 92px;
+    align-items: center;
+    gap: 14px;
+}
+
+.chart-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.chart-pos {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    width: 22px;
+    color: var(--text-muted);
+}
+
+.chart-row.is-champion .chart-pos {
+    color: var(--metal-gold-text);
+}
+
+.chart-team-link,
+.chart-team-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chart-team-link:hover {
+    color: var(--accent-red-text);
+}
+
+.chart-bar-wrap {
+    height: 18px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+}
+
+.chart-bar {
+    height: 100%;
+    min-width: 4px;
+    border-radius: 4px;
+    background: var(--team-color);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+}
+
+.chart-value {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-value strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.chart-pct {
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 34px;
+    text-align: right;
+}
+
+.table-car-thumb {
+    width: 96px;
+    aspect-ratio: 16 / 9;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    background: #0b0c0f;
+}
+
+.table-car-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.standings-footnote {
+    margin-top: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+.standings-footnote strong {
+    color: var(--text-secondary);
+}
+
+.standings-sources {
+    margin-top: 2.25rem;
+}
+
+.standings-credits-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* 8. Responsive Breakpoints */
+@media (max-width: 1024px) {
+    .standings-hero-inner,
+    .constructor-champion {
+        grid-template-columns: 1fr;
+    }
+
+    .podium-grid {
+        gap: 14px;
+    }
+
+    .podium-stage {
+        height: 185px;
+    }
+
+    .podium-card--gold .podium-stage {
+        height: 215px;
+    }
+}
+
+@media (max-width: 768px) {
+    .podium-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Stack mobile podium #1 -> #2 -> #3 */
+    .podium-card--gold {
+        order: 1;
+    }
+
+    .podium-card--silver {
+        order: 2;
+    }
+
+    .podium-card--bronze {
+        order: 3;
+    }
+
+    .chart-row {
+        grid-template-columns: minmax(118px, 140px) minmax(0, 1fr) 76px;
+        gap: 10px;
+    }
+
+    .chart-pct {
+        display: none;
+    }
+
+    .chart-value {
+        min-width: 44px;
+    }
+
+    .constructor-champion {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .standings-tablist {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+    }
+
+    .standings-tab {
+        min-height: 48px;
+        height: auto;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+        line-height: 1.15;
+        letter-spacing: 0.04em;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .standings-hero .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }
+
+    .standings-hero .stat-tile {
+        min-width: 0;
+        padding: 12px 8px;
+    }
+
+    .standings-hero .stat-value {
+        font-size: 1.55rem;
+    }
+
+    .standings-hero .stat-label {
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        line-height: 1.2;
+        overflow-wrap: break-word;
+    }
+
+    .standings-tab .tab-count {
+        display: none;
+    }
+
+    .standings-controls-row {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card {
+        padding: 16px;
+    }
+
+    .chart-row {
+        grid-template-columns: 112px minmax(0, 1fr) 40px;
+        gap: 8px;
+    }
+
+    .chart-pos {
+        width: 18px;
+        font-size: 0.85rem;
+    }
+
+    .chart-team-link,
+    .chart-team-name {
+        font-size: 0.92rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .podium-card:hover,
+    .podium-link:hover svg {
+        transform: none !important;
+    }
+}

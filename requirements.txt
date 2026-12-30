@@ -1,0 +1,6 @@
+# Core runtime dependencies (Python 3.14 / Django 5.2.20 environment)
+# Environment variable loading from .env uses Python's standard library (no python-dotenv required).
+Django==5.2.20
+mysqlclient==2.3.2
+# Used by download_hd_photos.py for image verification
+Pillow==13.0.0

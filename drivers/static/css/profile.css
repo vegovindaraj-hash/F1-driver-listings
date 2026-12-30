@@ -1,0 +1,868 @@
+/* ==========================================================================
+   F1Drivers — Individual Driver Profile Page Styles (Version 3.0, Phase 1)
+   Reuses tokens from theme.css and header/footer/utility classes from app.css.
+   ========================================================================== */
+
+.profile-body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+}
+
+/* Sub-navigation rail beneath sticky header */
+.profile-subnav {
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+}
+
+.profile-subnav-inner {
+    min-height: 52px;
+    padding-block: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+}
+
+.profile-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 6px 10px 6px 4px;
+    border-radius: var(--radius-xs);
+    transition: color var(--dur-fast) var(--ease-std);
+}
+
+.profile-back-link svg {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.profile-back-link:hover {
+    color: var(--accent-red-text);
+}
+
+.profile-back-link:hover svg {
+    transform: translateX(-3px);
+}
+
+.profile-pager-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pager-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+        color var(--dur-fast) var(--ease-std),
+        border-color var(--dur-fast) var(--ease-std),
+        background-color var(--dur-fast) var(--ease-std);
+}
+
+.pager-pill svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.pager-pill:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: var(--bg-elevated-hover);
+}
+
+/* 1. Driver Editorial Hero */
+.profile-hero {
+    --team-color: var(--accent-red);
+    position: relative;
+    overflow: hidden;
+    background-color: var(--hero-bg);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    z-index: 3;
+    background: var(--team-color);
+}
+
+.profile-hero-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.profile-hero-glow {
+    position: absolute;
+    top: -30%;
+    right: -6%;
+    width: min(760px, 78vw);
+    height: min(640px, 140%);
+    background: radial-gradient(
+        ellipse at center,
+        var(--hero-glow-primary) 0%,
+        transparent 70%
+    );
+    filter: blur(26px);
+}
+
+@supports (background: color-mix(in srgb, red 24%, transparent)) {
+    .profile-hero-glow {
+        background: radial-gradient(
+            ellipse at center,
+            color-mix(in srgb, var(--team-color) 28%, transparent) 0%,
+            color-mix(in srgb, var(--team-color) 9%, transparent) 44%,
+            transparent 72%
+        );
+    }
+
+    [data-theme="light"] .profile-hero-glow {
+        background: radial-gradient(
+            ellipse at center,
+            color-mix(in srgb, var(--team-color) 22%, transparent) 0%,
+            color-mix(in srgb, var(--team-color) 7%, transparent) 48%,
+            transparent 74%
+        );
+    }
+}
+
+.profile-hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
+    background-size: 54px 54px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 90% at 75% 50%, #000 10%, transparent 82%);
+    mask-image: radial-gradient(ellipse 80% 90% at 75% 50%, #000 10%, transparent 82%);
+}
+
+.profile-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: end;
+    gap: 2rem 3rem;
+    padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.profile-hero-copy {
+    padding-bottom: clamp(2rem, 4.2vw, 3.25rem);
+    animation: heroFadeUp 460ms var(--ease-out) both;
+}
+
+.profile-team-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.1rem;
+    flex-wrap: wrap;
+}
+
+.profile-team-bar {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--team-color);
+    flex-shrink: 0;
+}
+
+.profile-team-label {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.profile-season-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 4px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-glass-strong);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.profile-title-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem 1.75rem;
+    flex-wrap: wrap;
+}
+
+.profile-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.profile-firstname {
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--text-secondary);
+}
+
+.profile-surname {
+    font-family: var(--font-display);
+    font-size: clamp(2.85rem, 6.2vw, 5.1rem);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    overflow-wrap: break-word;
+}
+
+.profile-number-display {
+    position: relative;
+    padding: 0 0.1em 7px 0.02em;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 5.8vw, 4.75rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.profile-number-display::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0.08em;
+    bottom: 0;
+    height: 4px;
+    background: var(--team-color);
+    transform: skewX(-16deg);
+}
+
+.profile-meta-strip {
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+}
+
+.profile-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.profile-meta-item .flag-slot {
+    width: 24px;
+    height: 16px;
+}
+
+.profile-meta-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--border-default);
+}
+
+.profile-meta-muted {
+    font-size: 13.5px;
+    color: var(--text-muted);
+}
+
+.profile-color-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+.profile-color-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--team-color);
+    box-shadow: 0 0 0 1px var(--swatch-ring);
+}
+
+/* Portrait showcase column */
+.profile-stage {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1 / 0.94;
+    justify-self: end;
+    align-self: end;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    animation: heroFadeUp 520ms var(--ease-out) 80ms both;
+}
+
+.profile-watermark {
+    position: absolute;
+    top: 4%;
+    right: 4%;
+    font-family: var(--font-display);
+    font-size: clamp(7rem, 15vw, 12rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 0.8;
+    font-variant-numeric: tabular-nums;
+    color: var(--watermark-color);
+    user-select: none;
+    pointer-events: none;
+}
+
+.profile-portrait {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: var(--portrait-shadow);
+}
+
+.profile-placeholder {
+    display: none;
+    position: relative;
+    z-index: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-display);
+    font-size: 7rem;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--text-muted);
+    opacity: 0.55;
+}
+
+.profile-stage.is-fallback .profile-portrait {
+    display: none;
+}
+
+.profile-stage.is-fallback .profile-placeholder {
+    display: flex;
+}
+
+/* 2. Main Editorial Body */
+.profile-main {
+    --team-color: var(--accent-red);
+    flex: 1;
+    padding: clamp(2rem, 4vw, 3rem) 0 clamp(3rem, 5vw, 4.5rem);
+}
+
+.profile-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 1.75rem;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.profile-notice svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--accent-red-text);
+}
+
+.section-header-inline {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 20px;
+    flex-wrap: wrap;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.section-eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-red-text);
+}
+
+.section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.3vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.section-note {
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+/* Career Statistics Grid */
+.profile-stats-section {
+    margin-bottom: 2.5rem;
+}
+
+.career-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.career-stat-card {
+    position: relative;
+    padding: 18px 18px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 108px;
+}
+
+.career-stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: var(--team-color);
+    opacity: 0.75;
+}
+
+.career-stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.career-stat-value {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 2.6vw, 2.35rem);
+    font-weight: 700;
+    line-height: 0.96;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.career-stat-value.is-missing {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.stats-cutoff-caption {
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+/* Two-Column Editorial Content */
+.profile-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: 28px;
+    align-items: start;
+}
+
+.profile-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.editorial-card {
+    padding: clamp(1.35rem, 2.8vw, 1.9rem);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+}
+
+.bio-copy {
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    max-width: 68ch;
+}
+
+.value-missing {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+/* Notable Achievements */
+.achievements-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.achievements-list li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.achievements-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 1.5px;
+    background: var(--team-color);
+}
+
+/* Personal Information list */
+.info-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-row {
+    display: grid;
+    grid-template-columns: minmax(118px, 0.9fr) minmax(0, 1.2fr);
+    gap: 10px 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    align-items: baseline;
+}
+
+.info-row:first-child {
+    padding-top: 2px;
+}
+
+.info-row:last-child {
+    padding-bottom: 2px;
+    border-bottom: none;
+}
+
+.info-row dt {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.info-row dd {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-align: right;
+    overflow-wrap: break-word;
+}
+
+/* Previous Teams timeline pills */
+.team-history-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.team-history-item {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.team-history-item--current {
+    border-color: var(--team-color);
+    font-weight: 600;
+}
+
+@supports (background: color-mix(in srgb, red 14%, transparent)) {
+    .team-history-item--current {
+        background: color-mix(in srgb, var(--team-color) 14%, var(--bg-surface));
+    }
+}
+
+/* Data sources */
+.profile-sources {
+    margin-top: 2rem;
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sources-heading {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.sources-links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+
+.sources-links a {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-decoration-color: var(--border-default);
+    text-underline-offset: 3px;
+    transition: color var(--dur-fast) var(--ease-std), text-decoration-color var(--dur-fast) var(--ease-std);
+}
+
+.sources-links a:hover {
+    color: var(--accent-red-text);
+    text-decoration-color: var(--accent-red-text);
+}
+
+/* 3. Bottom Previous / Next Driver Cards */
+.profile-pager-bottom {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.pager-card {
+    --pager-color: var(--accent-red);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition:
+        transform var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-std),
+        box-shadow var(--dur-fast) var(--ease-std);
+}
+
+.pager-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--pager-color);
+}
+
+.pager-card--next {
+    text-align: right;
+    align-items: flex-end;
+}
+
+.pager-card--next::before {
+    left: auto;
+    right: 0;
+}
+
+.pager-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card);
+}
+
+.pager-direction {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.pager-direction svg {
+    width: 14px;
+    height: 14px;
+}
+
+.pager-driver-name {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.pager-driver-meta {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+/* 4. Responsive Breakpoints */
+@media (max-width: 1279px) {
+    .career-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1024px) {
+    .profile-hero-inner {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+        gap: 1.5rem 2rem;
+    }
+
+    .profile-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-hero-inner {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding-top: 1.75rem;
+    }
+
+    .profile-hero-copy {
+        padding-bottom: 0.5rem;
+    }
+
+    .profile-stage {
+        max-width: 340px;
+        justify-self: center;
+    }
+
+    .career-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .profile-pager-bottom {
+        grid-template-columns: 1fr;
+    }
+
+    .pager-card--next {
+        text-align: left;
+        align-items: flex-start;
+    }
+
+    .pager-card--next::before {
+        left: 0;
+        right: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .pager-pill-name {
+        display: none;
+    }
+
+    .profile-title-row {
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+
+    .info-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+    }
+
+    .info-row dd {
+        text-align: left;
+    }
+
+    .career-stat-card {
+        min-height: 94px;
+        padding: 14px;
+    }
+}
+
+/* 5. Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .profile-hero-copy,
+    .profile-stage {
+        animation: none !important;
+    }
+
+    .pager-card:hover,
+    .profile-back-link:hover svg {
+        transform: none !important;
+    }
+}

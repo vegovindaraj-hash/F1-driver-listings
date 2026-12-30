@@ -1,0 +1,575 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}2025 Championship Standings | F1 Drivers{% endblock %}
+{% block body_class %}standings-body{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/standings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="top"></div>
+
+{% include "includes/site_header.html" with active_page="standings" %}
+
+<!-- Championship Standings Hero -->
+<section class="standings-hero" aria-labelledby="standingsHeading">
+    <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-grid-pattern"></div>
+        <div class="hero-speed-lines"></div>
+    </div>
+
+    <div class="shell standings-hero-inner">
+        <div class="hero-copy hero-enter">
+            <p class="hero-eyebrow">Official Final {{ season }} Season Results</p>
+            <h1 id="standingsHeading" class="standings-hero-title">
+                Championship Standings<span class="hero-title-accent">.</span>
+            </h1>
+            <p class="hero-subtitle">
+                Final {{ season }} Formula 1 World Drivers' and Constructors' classifications.
+                These end-of-season results are distinct from the 20-driver opening Australian
+                Grand Prix lineup and end-of-2024 career statistics.
+            </p>
+        </div>
+
+        <div class="hero-stats hero-enter" aria-label="Season standings summary">
+            <div class="stat-tile">
+                <span class="stat-value">{{ total_drivers }}</span>
+                <span class="stat-label">Classified Drivers</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-value">{{ total_constructors }}</span>
+                <span class="stat-label">Constructors</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-value">{{ total_points_label }}</span>
+                <span class="stat-label">Points Awarded</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Standings Content -->
+<main id="main-content" class="main-content">
+    <div class="shell">
+
+        <!-- Accessible Tab Switcher -->
+        <div class="standings-tablist-wrap">
+            <div class="standings-tablist" role="tablist" aria-label="Championship classification">
+                <button
+                    type="button"
+                    role="tab"
+                    id="tabDrivers"
+                    class="standings-tab{% if active_tab == 'drivers' %} is-active{% endif %}"
+                    aria-selected="{% if active_tab == 'drivers' %}true{% else %}false{% endif %}"
+                    aria-controls="panelDrivers"
+                    data-tab-target="drivers"
+                    tabindex="{% if active_tab == 'drivers' %}0{% else %}-1{% endif %}"
+                >
+                    <span>Drivers' Championship</span>
+                    <span class="tab-count">{{ total_drivers }}</span>
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    id="tabConstructors"
+                    class="standings-tab{% if active_tab == 'constructors' %} is-active{% endif %}"
+                    aria-selected="{% if active_tab == 'constructors' %}true{% else %}false{% endif %}"
+                    aria-controls="panelConstructors"
+                    data-tab-target="constructors"
+                    tabindex="{% if active_tab == 'constructors' %}0{% else %}-1{% endif %}"
+                >
+                    <span>Constructors' Championship</span>
+                    <span class="tab-count">{{ total_constructors }}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 1: Drivers' Championship -->
+        <section
+            id="panelDrivers"
+            role="tabpanel"
+            aria-labelledby="tabDrivers"
+            class="standings-panel"
+            {% if active_tab != "drivers" %}hidden{% endif %}
+        >
+            {% if podium_order %}
+            <section class="podium-section" aria-label="Top three championship drivers">
+                <div class="section-header-inline">
+                    <div>
+                        <p class="section-eyebrow">Final {{ season }} Podium</p>
+                        <h2 class="section-title">Championship Top Three</h2>
+                    </div>
+                    <span class="section-note">Official FIA / Formula 1 classification</span>
+                </div>
+
+                <div class="podium-grid">
+                    {% for slot in podium_order %}
+                    {% with row=slot.item.obj item=slot.item %}
+                    <article
+                        class="podium-card {{ slot.rank_class }}"
+                        style="--team-color: {{ row.team_color }};"
+                    >
+                        <div class="podium-top">
+                            <span class="podium-rank">P{{ row.position }}</span>
+                            <span class="podium-medal">{{ slot.medal }}</span>
+                        </div>
+
+                        <div class="podium-stage">
+                            {% if row.driver and row.driver.image %}
+                            <img
+                                class="podium-portrait"
+                                src="{{ row.driver.image }}"
+                                alt="{{ row.driver_name }}"
+                                loading="eager"
+                                decoding="async"
+                            >
+                            {% else %}
+                            <span class="podium-initials" aria-hidden="true">{{ item.initials }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="podium-body">
+                            <p class="podium-team">
+                                <span class="team-bar-inline" aria-hidden="true"></span>
+                                <span>{{ row.team_name }}</span>
+                                <span class="podium-nat">{{ row.nationality_code }}</span>
+                            </p>
+                            <h3 class="podium-name">{{ row.driver_name }}</h3>
+
+                            <div class="podium-points-row">
+                                <div class="podium-points">
+                                    <span class="podium-points-val">{{ row.formatted_points }}</span>
+                                    <span class="podium-points-unit">PTS</span>
+                                </div>
+                                <span class="podium-gap">
+                                    {% if row.position == 1 %}World Champion{% else %}{{ item.gap }} pts{% endif %}
+                                </span>
+                            </div>
+
+                            {% if row.driver %}
+                            <a class="podium-link" href="{% url 'driver_detail' row.driver.pk %}">
+                                <span>View Driver Profile</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                    <polyline points="12 5 19 12 12 19"/>
+                                </svg>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </article>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Search Controls -->
+            <section class="standings-controls" aria-label="Search driver standings">
+                <div class="controls-header">
+                    <div class="controls-heading-group">
+                        <span class="controls-eyebrow">Final Classification</span>
+                        <h2 class="controls-title">Drivers' Standings Table</h2>
+                    </div>
+                    <p class="results-meta" id="driverStandingCount" aria-live="polite" aria-atomic="true">
+                        Showing <strong>{{ total_drivers }}</strong> of <strong>{{ total_drivers }}</strong> drivers
+                    </p>
+                </div>
+
+                <div class="standings-controls-row">
+                    <div class="search-box">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input
+                            type="text"
+                            id="standingDriverSearch"
+                            class="control-input"
+                            placeholder="Search driver, team, or nationality code..."
+                            aria-label="Search driver standings by driver, team, or nationality code"
+                            autocomplete="off"
+                        >
+                        <span class="search-shortcut" id="standingSearchShortcut" aria-hidden="true">/</span>
+                        <button type="button" class="search-clear" id="standingClearSearch" aria-label="Clear search" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                <line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <button type="button" class="btn-reset" id="standingResetBtn" disabled>Reset</button>
+                </div>
+            </section>
+
+            <!-- Full Drivers' Table -->
+            <div class="standings-table-wrap">
+                <table class="standings-table" id="driversStandingTable">
+                    <caption class="sr-only">Official final 2025 Formula 1 Drivers' Championship standings</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-pos">Pos</th>
+                            <th scope="col" class="col-driver">Driver</th>
+                            <th scope="col" class="col-nat">Nat</th>
+                            <th scope="col" class="col-team">Final Team</th>
+                            <th scope="col" class="col-points">Points</th>
+                            <th scope="col" class="col-gap">Gap</th>
+                            <th scope="col" class="col-action"><span class="sr-only">Profile</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in driver_rows %}
+                        {% with row=item.obj %}
+                        <tr
+                            class="standing-row{% if row.position == 1 %} is-champion{% elif row.position == 2 %} is-silver{% elif row.position == 3 %} is-bronze{% endif %}"
+                            style="--team-color: {{ row.team_color }};"
+                            data-search="{{ row.driver_name }} {{ row.team_name }} {{ row.nationality_code }} {{ item.opening_team }} {{ row.position }}"
+                        >
+                            <td class="col-pos">
+                                <span class="pos-badge{% if row.position == 1 %} pos-gold{% elif row.position == 2 %} pos-silver{% elif row.position == 3 %} pos-bronze{% endif %}">
+                                    {{ row.position }}
+                                </span>
+                            </td>
+
+                            <td class="col-driver">
+                                <div class="driver-cell">
+                                    <div class="driver-thumb">
+                                        {% if row.driver and row.driver.image %}
+                                        <img src="{{ row.driver.image }}" alt="{{ row.driver_name }}" loading="lazy" decoding="async">
+                                        {% else %}
+                                        <span class="driver-thumb-initials" aria-hidden="true">{{ item.initials }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="driver-cell-copy">
+                                        <div class="driver-cell-name-row">
+                                            {% if row.driver %}
+                                            <a class="row-driver-link" href="{% url 'driver_detail' row.driver.pk %}">{{ row.driver_name }}</a>
+                                            {% else %}
+                                            <span class="row-driver-name">{{ row.driver_name }}</span>
+                                            {% endif %}
+                                            {% if row.position == 1 %}
+                                            <span class="champ-pill">Champion</span>
+                                            {% elif not row.driver %}
+                                            <span class="roster-pill" title="Mid-season entrant not in the 20-driver opening lineup">Mid-season entrant</span>
+                                            {% endif %}
+                                        </div>
+                                        {% if item.opening_team %}
+                                        <span class="seat-note">Opening lineup: {{ item.opening_team }}</span>
+                                        {% elif row.position == 21 %}
+                                        <span class="seat-note">Replaced mid-season</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="col-nat">
+                                <span class="nat-code">{{ row.nationality_code }}</span>
+                            </td>
+
+                            <td class="col-team">
+                                <div class="team-cell">
+                                    <span class="team-stripe" aria-hidden="true"></span>
+                                    {% if row.team %}
+                                    <a class="row-team-link" href="{% url 'team_detail' row.team.slug %}">{{ row.team_name }}</a>
+                                    {% else %}
+                                    <span>{{ row.team_name }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td class="col-points">
+                                <div class="points-cell">
+                                    <span class="points-val">{{ row.formatted_points }}</span>
+                                    <span class="points-track" aria-hidden="true">
+                                        <span class="points-fill" style="width: {{ item.bar_pct }}%;"></span>
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td class="col-gap">
+                                <span class="gap-val{% if row.position == 1 %} is-leader{% endif %}">{{ item.gap }}</span>
+                            </td>
+
+                            <td class="col-action">
+                                {% if row.driver %}
+                                <a class="row-profile-btn" href="{% url 'driver_detail' row.driver.pk %}" aria-label="View profile for {{ row.driver_name }}">
+                                    <span>Profile</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                        <polyline points="12 5 19 12 12 19"/>
+                                    </svg>
+                                </a>
+                                {% else %}
+                                <span class="row-unlinked">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" id="standingNoResults" hidden>
+                <h3 class="empty-title">No drivers match your search</h3>
+                <p class="empty-copy">Try clearing your search or filtering by team name or nationality code.</p>
+                <button type="button" class="btn-primary" id="standingEmptyReset">Reset Search</button>
+            </div>
+
+            <p class="standings-footnote">
+                <strong>Historical Roster Note:</strong> Equal-point positions preserve the official Formula 1 final tie-break
+                order (P11–P12 at 51 pts, P14–P15 at 38 pts, P16–P17 at 33 pts, P20–P21 at 0 pts). Opening-lineup records for
+                Liam Lawson (Red Bull Racing) and Yuki Tsunoda (Racing Bulls) remain unchanged in the Drivers section.
+                Franco Colapinto appears here as an additional classified entrant without an opening-lineup profile.
+            </p>
+        </section>
+
+        <!-- TAB 2: Constructors' Championship -->
+        <section
+            id="panelConstructors"
+            role="tabpanel"
+            aria-labelledby="tabConstructors"
+            class="standings-panel"
+            {% if active_tab != "constructors" %}hidden{% endif %}
+        >
+            {% if champion_constructor %}
+            {% with champ=champion_constructor.obj %}
+            <article class="constructor-champion" style="--team-color: {{ champ.team_color }};">
+                <div class="constructor-champion-copy">
+                    <div class="profile-team-row">
+                        <span class="champion-crown-badge">{{ season }} Constructors' Champion</span>
+                    </div>
+                    <h2 class="champion-team-name">{{ champ.team_name }}</h2>
+                    <p class="champion-pts-line">
+                        <span class="champion-pts-num">{{ champ.formatted_points }}</span>
+                        <span class="champion-pts-unit">Official Points</span>
+                    </p>
+                    <p class="champion-share">
+                        {{ champion_constructor.share_pct }}% of all {{ total_points_label }} constructor points awarded in {{ season }}.
+                    </p>
+                    {% if champ.team %}
+                    <a class="podium-link" href="{% url 'team_detail' champ.team.slug %}">
+                        <span>Explore Team Profile</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="constructor-champion-media">
+                    {% if champ.team and champ.team.car_image %}
+                    <div class="champ-car-frame" data-car-stage>
+                        <img
+                            class="champ-car-img"
+                            src="{{ champ.team.car_image }}"
+                            alt="{{ champ.team_name }} {{ champ.team.chassis }} — Austrian Grand Prix, 27 June 2025"
+                            loading="eager"
+                            decoding="async"
+                        >
+                        <span class="champ-car-tag">Austrian GP 2025</span>
+                    </div>
+                    {% if champion_constructor.photo_credit %}
+                    <p class="champ-car-credit">
+                        Photo: <a href="{{ champion_constructor.photo_credit.source_url }}" target="_blank" rel="noopener noreferrer">{{ champion_constructor.photo_credit.photographer }}</a>
+                        &middot; {{ champion_constructor.photo_credit.event }} &middot;
+                        <a href="{{ champion_constructor.photo_credit.license_url }}" target="_blank" rel="noopener noreferrer">{{ champion_constructor.photo_credit.license_short }}</a>
+                    </p>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </article>
+            {% endwith %}
+            {% endif %}
+
+            <!-- Proportional Horizontal Points Chart -->
+            <section class="chart-card" aria-labelledby="constructorChartHeading">
+                <div class="section-header-inline">
+                    <div>
+                        <p class="section-eyebrow">Points Distribution</p>
+                        <h2 id="constructorChartHeading" class="section-title">Constructors' Points Comparison</h2>
+                    </div>
+                    <span class="section-note">Bar length proportional to {{ champion_constructor.obj.formatted_points }} pts</span>
+                </div>
+
+                <ol class="points-chart" aria-label="Horizontal bar chart of final 2025 constructor points">
+                    {% for item in constructor_rows %}
+                    {% with row=item.obj %}
+                    <li class="chart-row{% if row.position == 1 %} is-champion{% endif %}" style="--team-color: {{ row.team_color }};">
+                        <div class="chart-label">
+                            <span class="chart-pos">{{ row.position }}</span>
+                            {% if row.team %}
+                            <a class="chart-team-link" href="{% url 'team_detail' row.team.slug %}">{{ row.team_name }}</a>
+                            {% else %}
+                            <span class="chart-team-name">{{ row.team_name }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="chart-bar-wrap">
+                            <div
+                                class="chart-bar"
+                                style="width: {{ item.bar_pct }}%;"
+                                role="img"
+                                aria-label="{{ row.team_name }}: {{ row.formatted_points }} points ({{ item.bar_pct }} percent of leader)"
+                            ></div>
+                        </div>
+                        <div class="chart-value">
+                            <strong>{{ row.formatted_points }}</strong>
+                            <span class="chart-pct">{{ item.share_pct }}%</span>
+                        </div>
+                    </li>
+                    {% endwith %}
+                    {% endfor %}
+                </ol>
+            </section>
+
+            <!-- Full Constructors' Table -->
+            <div class="standings-table-wrap">
+                <table class="standings-table" id="constructorsStandingTable">
+                    <caption class="sr-only">Official final 2025 Formula 1 Constructors' Championship standings</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-pos">Pos</th>
+                            <th scope="col" class="col-constructor">Constructor</th>
+                            <th scope="col" class="col-car">2025 Car</th>
+                            <th scope="col" class="col-points">Points</th>
+                            <th scope="col" class="col-gap">Gap</th>
+                            <th scope="col" class="col-share">Share</th>
+                            <th scope="col" class="col-action"><span class="sr-only">Team Profile</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in constructor_rows %}
+                        {% with row=item.obj %}
+                        <tr
+                            class="standing-row{% if row.position == 1 %} is-champion{% elif row.position == 2 %} is-silver{% elif row.position == 3 %} is-bronze{% endif %}"
+                            style="--team-color: {{ row.team_color }};"
+                        >
+                            <td class="col-pos">
+                                <span class="pos-badge{% if row.position == 1 %} pos-gold{% elif row.position == 2 %} pos-silver{% elif row.position == 3 %} pos-bronze{% endif %}">
+                                    {{ row.position }}
+                                </span>
+                            </td>
+
+                            <td class="col-constructor">
+                                <div class="team-cell">
+                                    <span class="team-stripe" aria-hidden="true"></span>
+                                    <div>
+                                        {% if row.team %}
+                                        <a class="row-team-link row-team-link--strong" href="{% url 'team_detail' row.team.slug %}">{{ row.team_name }}</a>
+                                        {% else %}
+                                        <strong>{{ row.team_name }}</strong>
+                                        {% endif %}
+                                        {% if row.position == 1 %}
+                                        <span class="champ-pill">Champion</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="col-car">
+                                {% if row.team and row.team.car_image %}
+                                <div class="table-car-thumb">
+                                    <img
+                                        src="{{ row.team.car_image }}"
+                                        alt="{{ row.team_name }} {{ row.team.chassis }} (Austrian GP 2025)"
+                                        loading="lazy"
+                                        decoding="async"
+                                    >
+                                </div>
+                                {% else %}
+                                <span class="row-unlinked">{{ row.team.chassis|default:"—" }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="col-points">
+                                <span class="points-val">{{ row.formatted_points }}</span>
+                            </td>
+
+                            <td class="col-gap">
+                                <span class="gap-val{% if row.position == 1 %} is-leader{% endif %}">{{ item.gap }}</span>
+                            </td>
+
+                            <td class="col-share">
+                                <span class="share-val">{{ item.share_pct }}%</span>
+                            </td>
+
+                            <td class="col-action">
+                                {% if row.team %}
+                                <a class="row-profile-btn" href="{% url 'team_detail' row.team.slug %}" aria-label="View team profile for {{ row.team_name }}">
+                                    <span>Team</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                        <polyline points="12 5 19 12 12 19"/>
+                                    </svg>
+                                </a>
+                                {% else %}
+                                <span class="row-unlinked">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="standings-footnote">
+                <strong>Official Points Notice:</strong> Constructor totals are stored directly from the official
+                Formula 1 classification—not summed from drivers' final teams—because mid-season seat swaps split points
+                between constructors (notably Red Bull Racing: 451 pts and Racing Bulls: 92 pts).
+            </p>
+        </section>
+
+        <!-- Official Standings Sources & Car Media Credits -->
+        <aside class="profile-sources standings-sources" aria-label="Official standings sources">
+            <h2 class="sources-heading">Official Sources &amp; Media Credits</h2>
+            <ul class="sources-links">
+                <li>
+                    <a href="{{ drivers_source_url }}" target="_blank" rel="noopener noreferrer">
+                        Formula 1 — Official {{ season }} Drivers' Standings
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ constructors_source_url }}" target="_blank" rel="noopener noreferrer">
+                        Formula 1 — Official {{ season }} Constructors' Standings
+                    </a>
+                </li>
+            </ul>
+            {% if photo_credits %}
+            <p class="standings-credits-note">
+                Constructor car thumbnails are optimized 16:9 WebP adaptations of Austrian Grand Prix (27 June 2025)
+                photographs by <strong>Lukas Raich</strong> via Wikimedia Commons, licensed under
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+            </p>
+            {% endif %}
+        </aside>
+
+    </div>
+</main>
+
+<!-- Shared Footer -->
+<footer class="site-footer">
+    <div class="shell footer-inner">
+        <div class="footer-brand">
+            <strong>F1 DRIVERS</strong>
+            <span>Unofficial Formula One Fan Project &middot; Final {{ season }} Standings</span>
+        </div>
+        <div class="footer-right">
+            <a class="back-to-top" href="#top">
+                <span>Back to top</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5"/>
+                    <polyline points="5 12 12 5 19 12"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/standings.js' %}" defer></script>
+{% endblock %}

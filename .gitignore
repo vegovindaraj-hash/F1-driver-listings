@@ -1,0 +1,50 @@
+# Secret & environment configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+local_settings.py
+secrets.*
+
+# Python virtual environments & bytecode
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Database dumps & local DB files
+*.sql
+*.sql.gz
+*.sqlite3
+*.sqlite3-journal
+*.db
+*.dump
+*.bak
+
+# Private backup files
+home_backup.html
+driver_photo_backup_*.json
+*_backup.*
+*_backup_*
+*.backup
+
+# Collected static output, temporary files & logs
+staticfiles/
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+
+# Third-party driver photographs (excluded until redistribution rights are confirmed)
+drivers/static/images/drivers/
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Teams | F1 Drivers 2025{% endblock %}
+{% block body_class %}teams-body{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/teams.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="top"></div>
+
+{% include "includes/site_header.html" with active_page="teams" %}
+
+<!-- Constructors Hero -->
+<section class="teams-hero" aria-labelledby="teamsHeading">
+    <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-grid-pattern"></div>
+        <div class="hero-speed-lines"></div>
+    </div>
+
+    <div class="shell teams-hero-inner">
+        <div class="hero-copy hero-enter">
+            <p class="hero-eyebrow">2025 Formula 1 Opening Lineup</p>
+            <h1 id="teamsHeading" class="teams-hero-title">
+                The Constructors<span class="hero-title-accent">.</span>
+            </h1>
+            <p class="hero-subtitle">
+                Explore all 10 teams entering the 2025 Australian Grand Prix with chassis
+                details, headquarters, opening-round leadership, and paired drivers.
+            </p>
+        </div>
+
+        <div class="hero-stats hero-enter" aria-label="Constructor summary">
+            <div class="stat-tile">
+                <span class="stat-value">{{ total_teams }}</span>
+                <span class="stat-label">Teams</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-value">{{ total_drivers }}</span>
+                <span class="stat-label">Drivers</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Teams Listing -->
+<main id="main-content" class="main-content">
+    <div class="shell">
+
+        <section class="teams-controls" aria-label="Search teams">
+            <div class="controls-header">
+                <div class="controls-heading-group">
+                    <span class="controls-eyebrow">2025 Grid</span>
+                    <h2 class="controls-title">All Teams</h2>
+                </div>
+                <p class="results-meta" id="teamResultsCount" aria-live="polite" aria-atomic="true">
+                    Showing <strong>{{ total_teams }}</strong> of <strong>{{ total_teams }}</strong> teams
+                </p>
+            </div>
+
+            <div class="teams-controls-row">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="teamSearch"
+                        class="control-input"
+                        placeholder="Search team, chassis, engine, or driver..."
+                        aria-label="Search teams by name, chassis, power unit, headquarters, or driver"
+                        autocomplete="off"
+                    >
+                    <span class="search-shortcut" id="teamSearchShortcut" aria-hidden="true">/</span>
+                    <button type="button" class="search-clear" id="teamClearSearch" aria-label="Clear search" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="button" class="btn-reset" id="teamResetBtn" disabled>Reset</button>
+            </div>
+        </section>
+
+        <section class="teams-grid" id="teamsGrid" aria-label="2025 Formula 1 Teams">
+            {% for entry in team_entries %}
+            {% with team=entry.team drivers=entry.drivers %}
+            <article
+                class="team-card"
+                style="--team-color: {{ team.team_color }};"
+                data-search="{{ team.name }} {{ team.full_name }} {{ team.chassis }} {{ team.power_unit }} {{ team.country }} {{ team.headquarters }} {{ team.team_principal }}{% for d in drivers %} {{ d.name }}{% endfor %}"
+            >
+                <div class="team-card-head">
+                    <div class="team-card-titles">
+                        <p class="team-card-eyebrow">
+                            <span class="team-card-bar" aria-hidden="true"></span>
+                            <span>Licence: {{ team.country }}</span>
+                        </p>
+                        <h3 class="team-card-name">{{ team.name }}</h3>
+                        <p class="team-card-fullname">{{ team.full_name }}</p>
+                    </div>
+
+                    <div class="team-card-location">
+                        <div class="location-label">Headquarters</div>
+                        <div class="location-value">{{ team.headquarters }}</div>
+                    </div>
+                </div>
+
+                {% if forloop.counter <= 2 %}
+                    {% include "includes/car_visual.html" with team=team eager=True photo_credit=entry.photo_credit %}
+                {% else %}
+                    {% include "includes/car_visual.html" with team=team eager=False photo_credit=entry.photo_credit %}
+                {% endif %}
+
+                <div class="team-spec-strip">
+                    <div class="team-spec-item">
+                        <span class="team-spec-k">2025 Chassis</span>
+                        <span class="team-spec-v">{{ team.chassis|default:"Not available" }}</span>
+                    </div>
+                    <div class="team-spec-item">
+                        <span class="team-spec-k">Power Unit</span>
+                        <span class="team-spec-v">{{ team.power_unit|default:"Not available" }}</span>
+                    </div>
+                    <div class="team-spec-item">
+                        <span class="team-spec-k">{% if team.slug == "kick-sauber" %}Team Leadership{% else %}Principal{% endif %}</span>
+                        <span class="team-spec-v">{{ team.team_principal|default:"Not available" }}</span>
+                    </div>
+                </div>
+
+                <div class="team-drivers-pair">
+                    {% for driver in drivers %}
+                    <a class="mini-driver-link" href="{% url 'driver_detail' driver.pk %}" aria-label="View profile for {{ driver.name }}">
+                        <div class="mini-driver-avatar">
+                            {% if driver.image %}
+                            <img src="{{ driver.image }}" alt="{{ driver.name }}" loading="lazy" decoding="async">
+                            {% else %}
+                            <span class="mini-driver-num-fallback">{{ driver.number }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="mini-driver-info">
+                            <span class="mini-driver-num">#{{ driver.number }}</span>
+                            <span class="mini-driver-name">{{ driver.name }}</span>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <p class="value-missing">Driver lineup not available.</p>
+                    {% endfor %}
+                </div>
+
+                <div class="team-card-footer">
+                    <span class="team-card-wcc">
+                        {% if team.constructor_championships is not None %}
+                        <strong>{{ team.constructor_championships }}</strong> Constructor Title{{ team.constructor_championships|pluralize }}
+                        {% else %}
+                        Constructor Titles: Not available
+                        {% endif %}
+                    </span>
+
+                    <a class="team-explore-btn" href="{% url 'team_detail' team.slug %}">
+                        <span>Explore Team</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                </div>
+            </article>
+            {% endwith %}
+            {% endfor %}
+        </section>
+
+        <div class="empty-state" id="teamNoResults" hidden>
+            <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+            </div>
+            <h2 class="empty-title">No teams match your search</h2>
+            <p class="empty-copy">Try clearing your query or searching by chassis code, power unit, or driver name.</p>
+            <button type="button" class="btn-primary" id="teamEmptyReset">Reset Search</button>
+        </div>
+
+        {% if photo_credits %}
+        <aside class="teams-credits-panel" aria-labelledby="carCreditsHeading">
+            <div class="credits-header">
+                <h2 id="carCreditsHeading" class="sources-heading">Racing Car Photography Credits</h2>
+                <p class="credits-note">
+                    Track photographs were captured at the <strong>Austrian Grand Prix (27 June 2025)</strong>—separate
+                    from the opening Australian Grand Prix lineup data—and are shared under
+                    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+                    Optimized local derivatives remain licensed under CC BY-SA 4.0.
+                </p>
+            </div>
+            <ul class="credits-list">
+                {% for credit in photo_credits %}
+                <li>
+                    <strong>{{ credit.team_name }} {{ credit.chassis }}</strong>:
+                    <a href="{{ credit.source_url }}" target="_blank" rel="noopener noreferrer">{{ credit.commons_file }}</a>
+                    by {{ credit.photographer }} ({{ credit.original_width }}&times;{{ credit.original_height }} original,
+                    resized/optimized to {{ credit.optimized_width }}&times;{{ credit.optimized_height }} {{ credit.optimized_format }},
+                    <a href="{{ credit.license_url }}" target="_blank" rel="noopener noreferrer">{{ credit.license_short }}</a>).
+                </li>
+                {% endfor %}
+            </ul>
+        </aside>
+        {% endif %}
+
+    </div>
+</main>
+
+<!-- Shared Footer -->
+<footer class="site-footer">
+    <div class="shell footer-inner">
+        <div class="footer-brand">
+            <strong>F1 DRIVERS</strong>
+            <span>Unofficial Formula One Fan Project &middot; 2025 Opening Lineup</span>
+        </div>
+        <div class="footer-right">
+            <a class="back-to-top" href="#top">
+                <span>Back to top</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5"/>
+                    <polyline points="5 12 12 5 19 12"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/teams.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}F1 Drivers | Create Account{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+
+    <!-- Left Panel: Original Cinematic Racing Visual -->
+    <aside class="auth-visual" aria-label="Create an F1 Drivers account">
+        <div class="auth-visual-backdrop" aria-hidden="true">
+            <div class="auth-glow-primary"></div>
+            <div class="auth-glow-top"></div>
+            <div class="auth-grid-overlay"></div>
+            <div class="auth-speed-stripes"></div>
+            <svg class="auth-circuit-art" viewBox="0 0 560 320" fill="none">
+                <path d="M24 272C110 264 134 148 232 132C320 118 336 226 426 196C490 175 508 78 548 52" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8" opacity="0.5"/>
+                <path d="M12 292C118 282 142 162 248 144C344 128 352 240 444 206C504 184 522 86 558 60" stroke="var(--accent-red)" stroke-width="3"/>
+                <circle cx="248" cy="144" r="5" fill="var(--accent-red)"/>
+                <circle cx="444" cy="206" r="4" fill="currentColor" opacity="0.6"/>
+            </svg>
+            <div class="auth-kerb-strip"></div>
+        </div>
+
+        <div class="auth-visual-top">
+            <div class="brand">
+                <svg class="brand-mark" viewBox="0 0 48 30" fill="none" aria-hidden="true">
+                    <path d="M2 26L14 4H30L24 14H15L8 26H2Z" fill="var(--accent-red)"/>
+                    <path d="M20 26L27 14H46L41.5 21H29L26 26H20Z" fill="currentColor"/>
+                    <path d="M32 4H46L42.5 10H28.5L32 4Z" fill="var(--accent-red)" opacity="0.72"/>
+                </svg>
+                <span class="brand-wordmark">
+                    <span class="brand-name">F1 Drivers</span>
+                    <span class="brand-season">2025</span>
+                </span>
+            </div>
+
+            <div class="gantry-lights" aria-hidden="true">
+                <span class="gantry-light"></span>
+                <span class="gantry-light"></span>
+                <span class="gantry-light"></span>
+                <span class="gantry-light"></span>
+                <span class="gantry-light"></span>
+            </div>
+        </div>
+
+        <div class="auth-visual-body">
+            <p class="auth-eyebrow">Join the Paddock</p>
+            <h2 class="auth-hero-title">Join the Grid<span class="dot">.</span></h2>
+            <p class="auth-hero-copy">
+                Create an account to search, filter by team, sort by racing
+                number, and inspect every driver in the 2025 opening lineup.
+            </p>
+
+            <div class="auth-highlights" aria-label="Included features">
+                <div class="auth-highlight-card">
+                    <div class="auth-highlight-value">20</div>
+                    <div class="auth-highlight-label">Drivers</div>
+                </div>
+                <div class="auth-highlight-card">
+                    <div class="auth-highlight-value">10</div>
+                    <div class="auth-highlight-label">Teams</div>
+                </div>
+                <div class="auth-highlight-card">
+                    <div class="auth-highlight-value">2</div>
+                    <div class="auth-highlight-label">Themes</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-visual-footer">
+            <span>Unofficial Formula One Fan Project</span>
+            <span>2025 Opening Lineup</span>
+        </div>
+    </aside>
+
+    <!-- Right Panel: Registration Form -->
+    <section class="auth-panel" aria-labelledby="registerHeading">
+        <div class="auth-topbar">
+            <div class="brand auth-mobile-brand">
+                <svg class="brand-mark" viewBox="0 0 48 30" fill="none" aria-hidden="true">
+                    <path d="M2 26L14 4H30L24 14H15L8 26H2Z" fill="var(--accent-red)"/>
+                    <path d="M20 26L27 14H46L41.5 21H29L26 26H20Z" fill="currentColor"/>
+                    <path d="M32 4H46L42.5 10H28.5L32 4Z" fill="var(--accent-red)" opacity="0.72"/>
+                </svg>
+                <span class="brand-wordmark">
+                    <span class="brand-name">F1 Drivers</span>
+                    <span class="brand-season">2025</span>
+                </span>
+            </div>
+            <span class="auth-topbar-spacer" aria-hidden="true"></span>
+
+            <button
+                type="button"
+                class="theme-toggle"
+                id="themeToggle"
+                aria-label="Switch to light mode"
+                aria-pressed="false"
+                title="Switch to light mode"
+            >
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </div>
+
+        <main id="main-content" class="auth-main">
+            <div class="auth-card-wrap">
+                <header class="auth-card-header">
+                    <p class="auth-form-eyebrow">New Account</p>
+                    <h1 id="registerHeading" class="auth-title">Create Account</h1>
+                    <p class="auth-subtitle">Register to access the 2025 Formula 1 driver grid.</p>
+                </header>
+
+                {% if form.non_field_errors %}
+                <div class="auth-alert" role="alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <div>{{ form.non_field_errors }}</div>
+                </div>
+                {% endif %}
+
+                <form method="POST" class="auth-form">
+                    {% csrf_token %}
+
+                    <div class="field-group{% if form.username.errors %} has-error{% endif %}">
+                        <label class="field-label" for="{{ form.username.id_for_label }}">Username</label>
+                        <div class="field-input-wrap">
+                            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            {{ form.username }}
+                        </div>
+                        {% if form.username.errors %}
+                        <div class="field-errors" role="alert">{{ form.username.errors }}</div>
+                        {% endif %}
+                        {% if form.username.help_text %}
+                        <p class="field-help" id="{{ form.username.id_for_label }}_helptext">{{ form.username.help_text }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="field-group{% if form.password1.errors %} has-error{% endif %}">
+                        <label class="field-label" for="{{ form.password1.id_for_label }}">Password</label>
+                        <div class="field-input-wrap field-input-wrap--password">
+                            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            {{ form.password1 }}
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-password-toggle="{{ form.password1.id_for_label }}"
+                                data-label-show="Show password"
+                                data-label-hide="Hide password"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                                aria-controls="{{ form.password1.id_for_label }}"
+                                title="Show password"
+                            >
+                                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                        {% if form.password1.errors %}
+                        <div class="field-errors" role="alert">{{ form.password1.errors }}</div>
+                        {% endif %}
+                        {% if form.password1.help_text %}
+                        <div class="password-rules" id="{{ form.password1.id_for_label }}_helptext">
+                            <p class="password-rules-title">Password Requirements</p>
+                            {{ form.password1.help_text }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="field-group{% if form.password2.errors %} has-error{% endif %}">
+                        <label class="field-label" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                        <div class="field-input-wrap field-input-wrap--password">
+                            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                            {{ form.password2 }}
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-password-toggle="{{ form.password2.id_for_label }}"
+                                data-label-show="Show confirm password"
+                                data-label-hide="Hide confirm password"
+                                aria-label="Show confirm password"
+                                aria-pressed="false"
+                                aria-controls="{{ form.password2.id_for_label }}"
+                                title="Show confirm password"
+                            >
+                                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                        {% if form.password2.errors %}
+                        <div class="field-errors" role="alert">{{ form.password2.errors }}</div>
+                        {% endif %}
+                        {% if form.password2.help_text %}
+                        <p class="field-help" id="{{ form.password2.id_for_label }}_helptext">{{ form.password2.help_text }}</p>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="auth-submit">
+                        <span>Create Account</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="{% url 'login' %}">Sign in</a>
+                </p>
+
+                <p class="auth-mobile-note">Unofficial Formula One Fan Project &middot; 2025</p>
+            </div>
+        </main>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/auth.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}2025 Race Calendar | F1 Drivers{% endblock %}
+{% block body_class %}calendar-body{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="top"></div>
+
+{% include "includes/site_header.html" with active_page="calendar" %}
+
+<!-- Race Calendar Hero -->
+<section class="calendar-hero" aria-labelledby="calendarHeading">
+    <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-grid-pattern"></div>
+        <div class="hero-speed-lines"></div>
+    </div>
+
+    <div class="shell calendar-hero-inner">
+        <div class="hero-copy hero-enter">
+            <p class="hero-eyebrow">{{ season }} Formula 1 Season Schedule &amp; Results</p>
+            <h1 id="calendarHeading" class="calendar-hero-title">
+                Race Calendar<span class="hero-title-accent">.</span>
+            </h1>
+            <p class="hero-subtitle">
+                Explore all {{ total_races }} Grands Prix of the completed {{ season }} World
+                Championship, with circuit layouts, scheduled distances, Sprint weekend
+                badges, and verified podium results.
+            </p>
+        </div>
+
+        <div class="hero-stats hero-enter" aria-label="Calendar summary">
+            <div class="stat-tile">
+                <span class="stat-value">{{ total_races }}</span>
+                <span class="stat-label">Grands Prix</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-value">{{ sprint_count }}</span>
+                <span class="stat-label">Sprint Rounds</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-value">{{ winner_count }}</span>
+                <span class="stat-label">Race Winners</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Calendar Content -->
+<main id="main-content" class="main-content">
+    <div class="shell">
+
+        <section class="calendar-controls" aria-label="Filter race calendar">
+            <div class="controls-header">
+                <div class="controls-heading-group">
+                    <span class="controls-eyebrow">{{ season }} Schedule</span>
+                    <h2 class="controls-title">All Grands Prix</h2>
+                </div>
+                <p class="results-meta" id="calendarResultsCount" aria-live="polite" aria-atomic="true">
+                    Showing <strong>{{ total_races }}</strong> of <strong>{{ total_races }}</strong> Grands Prix
+                </p>
+            </div>
+
+            <div class="calendar-controls-row">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="calendarSearch"
+                        class="control-input"
+                        placeholder="Search Grand Prix, circuit, city, or winner..."
+                        aria-label="Search calendar by Grand Prix, circuit, city, country, or winner"
+                        autocomplete="off"
+                    >
+                    <span class="search-shortcut" id="calendarSearchShortcut" aria-hidden="true">/</span>
+                    <button type="button" class="search-clear" id="calendarClearSearch" aria-label="Clear search" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="select-wrap">
+                    <label class="sr-only" for="monthFilter">Filter by month</label>
+                    <select id="monthFilter" class="control-select">
+                        <option value="">All months</option>
+                        {% for m in months %}
+                        <option value="{{ m.value }}">{{ m.label }}</option>
+                        {% endfor %}
+                    </select>
+                    <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </div>
+
+                <div class="select-wrap">
+                    <label class="sr-only" for="countryFilter">Filter by country</label>
+                    <select id="countryFilter" class="control-select">
+                        <option value="">All countries</option>
+                        {% for country in countries %}
+                        <option value="{{ country }}">{{ country }}</option>
+                        {% endfor %}
+                    </select>
+                    <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </div>
+
+                <button type="button" class="sprint-toggle" id="sprintOnlyToggle" aria-pressed="false">
+                    Sprint Only
+                </button>
+
+                <button type="button" class="btn-reset" id="calendarResetBtn" disabled>Reset</button>
+            </div>
+        </section>
+
+        <section class="calendar-grid" id="calendarGrid" aria-label="2025 Formula 1 Race Calendar">
+            {% for item in events %}
+            {% with gp=item.gp circuit=item.circuit winner=item.winner %}
+            <article
+                class="race-card{% if gp.is_sprint %} is-sprint{% endif %}"
+                style="--team-color: {{ winner.team_color|default:'#e10600' }};"
+                data-month="{{ item.month_key }}"
+                data-country="{{ circuit.country }}"
+                data-sprint="{{ gp.is_sprint|yesno:'true,false' }}"
+                data-search="r{{ gp.round_number }} {{ gp.name }} {{ circuit.name }} {{ circuit.city }} {{ circuit.country }} {{ circuit.country_code }} {% if winner %}{{ winner.driver_name }} {{ winner.team_name }}{% endif %}"
+            >
+                <div class="race-card-top">
+                    <div class="race-round-group">
+                        <span class="race-round">R{{ gp.round_number|stringformat:"02d" }}</span>
+                        <span class="race-dates">
+                            {% if item.same_month %}
+                                {{ gp.weekend_start|date:"j" }}–{{ gp.weekend_end|date:"j M Y" }}
+                            {% else %}
+                                {{ gp.weekend_start|date:"j M" }}–{{ gp.weekend_end|date:"j M Y" }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if gp.is_sprint %}
+                    <span class="sprint-badge">Sprint</span>
+                    {% endif %}
+                </div>
+
+                <div class="race-card-head">
+                    <p class="race-location">
+                        <span class="flag-slot" data-country-code="{{ circuit.country_code }}" aria-hidden="true">{{ circuit.country_code }}</span>
+                        <span>{{ circuit.city }}, {{ circuit.country }}</span>
+                    </p>
+                    <h3 class="race-name">{{ gp.name }}</h3>
+                    <p class="race-circuit-name">{{ circuit.name }}</p>
+                </div>
+
+                <div class="circuit-stage{% if circuit.track_map_path %} has-map{% else %} is-schematic{% endif %}" data-circuit-stage>
+                    {% if circuit.track_map_path %}
+                    <img
+                        class="circuit-map-img"
+                        src="{{ circuit.track_map_path }}"
+                        alt="{{ circuit.name }} track layout map"
+                        loading="{% if forloop.counter <= 6 %}eager{% else %}lazy{% endif %}"
+                        decoding="async"
+                    >
+                    {% endif %}
+                    <div class="circuit-fallback" aria-hidden="true">
+                        <svg viewBox="0 0 280 120" fill="none" class="circuit-fallback-svg">
+                            <path d="M40 84C24 62 44 34 86 30L188 26C230 24 252 46 238 72C224 96 184 96 150 86C118 76 92 100 40 84Z" stroke="var(--team-color)" stroke-width="3" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="88" cy="30" r="4.5" fill="var(--accent-red)"/>
+                        </svg>
+                        <span class="circuit-fallback-label">{{ circuit.country_code }} &middot; Track Layout</span>
+                    </div>
+                </div>
+
+                <div class="race-scheduled-strip">
+                    <span>
+                        <strong>{{ gp.scheduled_laps|default:"—" }}</strong> laps
+                    </span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>
+                        <strong>{{ circuit.length_km|default:"—" }}</strong> km
+                    </span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>{{ circuit.circuit_type }}</span>
+                </div>
+
+                <div class="race-winner-box">
+                    <span class="race-winner-label">Official Winner</span>
+                    {% if winner %}
+                    <div class="race-winner-row">
+                        <span class="team-stripe-sm" aria-hidden="true"></span>
+                        <span class="race-winner-name">{{ winner.driver_name }}</span>
+                        <span class="race-winner-team">{{ winner.team_name }}</span>
+                    </div>
+                    {% else %}
+                    <span class="value-missing">Result not available</span>
+                    {% endif %}
+                </div>
+
+                <div class="race-card-actions">
+                    <a class="race-btn race-btn--primary" href="{% url 'circuit_detail' circuit.slug %}">
+                        <span>View Circuit</span>
+                    </a>
+                    <a class="race-btn race-btn--ghost" href="{% url 'circuit_detail' circuit.slug %}#results">
+                        <span>View Podium</span>
+                    </a>
+                </div>
+            </article>
+            {% endwith %}
+            {% endfor %}
+        </section>
+
+        <div class="empty-state" id="calendarNoResults" hidden>
+            <h2 class="empty-title">No Grands Prix match your filters</h2>
+            <p class="empty-copy">Try resetting the month, country, Sprint filter, or search query.</p>
+            <button type="button" class="btn-primary" id="calendarEmptyReset">Reset Filters</button>
+        </div>
+
+        <aside class="calendar-sources" aria-label="Calendar sources and circuit map credits">
+            <h2 class="sources-heading">Official Sources &amp; Circuit Media Credits</h2>
+            <p class="sources-note">
+                Calendar dates, scheduled distances, Sprint designations, and official race podiums are verified against
+                <a href="https://www.formula1.com/en/results/2025/races" target="_blank" rel="noopener noreferrer">Formula 1 — Official 2025 Race Results</a>
+                and FIA circuit documentation. Scheduled weekend metrics are kept distinct from official race results.
+            </p>
+            {% if media_credits %}
+            <ul class="circuit-credits-list">
+                {% for c in media_credits %}
+                <li>
+                    <strong>{{ c.circuit_name }}</strong>:
+                    <a href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer">{{ c.commons_file }}</a>
+                    by {{ c.artist }}
+                    (<a href="{{ c.license_url }}" target="_blank" rel="noopener noreferrer">{{ c.license_short }}</a>, optimized WebP).
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="sources-note">Circuit track cards display original project SVG layout placeholders where external Wikimedia maps are not locally cached.</p>
+            {% endif %}
+        </aside>
+
+    </div>
+</main>
+
+<!-- Shared Footer -->
+<footer class="site-footer">
+    <div class="shell footer-inner">
+        <div class="footer-brand">
+            <strong>F1 DRIVERS</strong>
+            <span>Unofficial Formula One Fan Project &middot; {{ season }} Race Calendar</span>
+        </div>
+        <div class="footer-right">
+            <a class="back-to-top" href="#top">
+                <span>Back to top</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5"/>
+                    <polyline points="5 12 12 5 19 12"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/calendar.js' %}" defer></script>
+{% endblock %}
